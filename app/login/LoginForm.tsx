@@ -9,10 +9,12 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={formAction} className="stack-form">
       <input type="hidden" name="next" value={next} />
-      <label className="field">
+      <label className="field" htmlFor="username">
         Username
         <input
+          id="username"
           name="username"
+          type="text"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -20,9 +22,9 @@ export function LoginForm({ next }: { next: string }) {
           required
         />
       </label>
-      <label className="field">
+      <label className="field" htmlFor="password">
         Password
-        <input name="password" type="password" autoComplete="current-password" required />
+        <input id="password" name="password" type="password" autoComplete="current-password" required />
       </label>
       {state.error && (
         <p role="alert" className="message error">

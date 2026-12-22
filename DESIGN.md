@@ -97,8 +97,14 @@ use tabular figures.
 
 ## Login
 
-"NextRead", a small drawn shelf with one book in each genre colour, then the
-login form. The shelf is only decoration (`app/login/MiniShelf.tsx`).
+"NextRead", a drawn shelf of books in the genre colours, as wide as the login
+box under it. The shelf is only decoration (`app/login/MiniShelf.tsx`).
+
+## Icon
+
+Four books on a board, the last one leaning, in the first four genre colours on
+a paper tile so it shows on dark browser tabs too. `app/icon.svg` is the
+original; `app/apple-icon.png` is the same drawing for phone home screens.
 
 ## Bars
 
