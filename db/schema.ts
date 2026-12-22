@@ -40,3 +40,61 @@ export const reads = sqliteTable("reads", {
 export type Book = typeof books.$inferSelect;
 export type NewBook = typeof books.$inferInsert;
 export type Read = typeof reads.$inferSelect;
+
+/** Someone who can log in. Created and reset in the container: `node scripts/users.mjs`. */
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().unique(),
+  // "<salt hex>:<scrypt hex>", written by scripts/users.mjs.
+  passwordHash: text("password_hash").notNull(),
+});
+
+/** A logged-in browser. Only the SHA-256 of the cookie's token is stored. */
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // Unix milliseconds.
+  expiresAt: integer("expires_at").notNull(),
+});
+
+/** An MCP client that registered itself (OAuth dynamic client registration). */
+export const oauthClients = sqliteTable("oauth_clients", {
+  clientId: text("client_id").primaryKey(),
+  name: text("name").notNull(),
+  // JSON array of loopback URLs, e.g. ["http://localhost:54212/callback"].
+  redirectUris: text("redirect_uris").notNull(),
+  // Unix milliseconds.
+  createdAt: integer("created_at").notNull(),
+});
+
+/** A one-time OAuth authorization code, swapped for a token at /token. Only its SHA-256 is stored. */
+export const oauthCodes = sqliteTable("oauth_codes", {
+  codeHash: text("code_hash").primaryKey(),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => oauthClients.clientId, { onDelete: "cascade" }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  redirectUri: text("redirect_uri").notNull(),
+  // PKCE: base64url SHA-256 of the client's code verifier.
+  codeChallenge: text("code_challenge").notNull(),
+  // Unix milliseconds.
+  expiresAt: integer("expires_at").notNull(),
+});
+
+/** A bearer token for /mcp, issued at /token to an authorized client. Only its SHA-256 is stored. */
+export const apiTokens = sqliteTable("api_tokens", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // The client's name when it was authorized, e.g. "Claude Code".
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  // Unix milliseconds.
+  createdAt: integer("created_at").notNull(),
+  lastUsedAt: integer("last_used_at"),
+});

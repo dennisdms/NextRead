@@ -84,6 +84,41 @@ a:hover {
   max-width: 34rem;
 }
 
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.account {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-family: var(--label);
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.account button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.account a:hover,
+.account button:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
 .masthead h1,
 .wordmark {
   font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
@@ -954,4 +989,58 @@ h2 {
 
 .edit-title cite {
   font-weight: 500;
+}
+
+/* Login, connecting an app, connected apps */
+
+.login {
+  margin-top: 2rem;
+}
+
+.stack-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.stack-form .button {
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+.consent {
+  margin-bottom: 1.25rem;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.apps-list {
+  margin-top: 1.5rem;
+}
+
+.apps-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.85rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.app-name {
+  font-weight: 600;
+}
+
+.app-meta {
+  flex: 1;
+  font-family: var(--label);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.apps-list form {
+  font-family: var(--label);
+  font-size: 0.9375rem;
 }

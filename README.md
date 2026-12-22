@@ -47,7 +47,28 @@ pnpm build
 pnpm start
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000 and log in (see below).
+
+## Accounts
+
+Everything needs a login. There are no admin screens: add users and reset
+passwords with a script, run where the database is:
+
+```sh
+node scripts/users.mjs set <username>      # add a user, or reset their password
+node scripts/users.mjs delete <username>   # also removes their MCP tokens
+node scripts/users.mjs list
+```
+
+`set` asks for the password (or reads it from stdin) and logs that user out
+everywhere. Every user sees and edits the same log. In the container:
+
+```sh
+docker exec -it <container> node scripts/users.mjs set <username>
+```
+
+The server must have started once first, so its migrations have made the
+tables.
 
 ## Importing a CSV
 
@@ -93,13 +114,22 @@ Code. Add it once, using the address you reach the app at:
 claude mcp add --transport http --scope user nextread http://<host>:3000/mcp
 ```
 
+Then run `/mcp` in Claude Code and pick **Authenticate** for `nextread`. Your
+browser opens NextRead: log in if asked, and click **Connect**. Claude Code
+keeps the token it's given; do this once per machine.
+
+This is OAuth as the MCP spec lays it out (`lib/oauth.ts`): clients register
+themselves, and only clients running on your own machine can be connected
+(their redirect address must be `localhost`). Tokens don't expire. See and
+disconnect clients on the **Connected apps** page.
+
+Behind a proxy, set `PUBLIC_URL` (e.g. `https://reading.example.com`) so the
+OAuth metadata gives the address clients reach the app at.
+
 Then ask things like "log Piranesi by Susanna Clarke, finished yesterday, as an
 audiobook" or "fill in details from Open Library for every book that hasn't
 been matched yet". Matches only fill empty fields and never set genre, the
 same as the form's Look up.
-
-There is no authentication: anyone who can reach the app can change the log
-through `/mcp`. Only serve it on a private network such as Tailscale.
 
 ## Design
 

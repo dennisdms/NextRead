@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
+import { logOut as endSession, requireUser, revokeApiToken, safeNext, logIn as startSession } from "@/lib/auth";
 import { type BookInput, validateBook } from "@/lib/books";
 import { parseBooksCsv, type SkippedRow } from "@/lib/csv";
 import { type CoverChange, deleteRead, logRead, updateRead } from "@/lib/log";
@@ -52,6 +53,7 @@ async function readCover(value: string): Promise<CoverChange | null> {
 const COVER_FAILED = "Couldn't download the cover from Open Library. Try again, or remove the cover.";
 
 export async function addBook(prev: BookFormState, formData: FormData): Promise<BookFormState> {
+  await requireUser();
   const values = readBookForm(formData);
   const result = validateBook(values);
   if (!result.ok) return { errors: result.errors, values };
@@ -72,6 +74,7 @@ export async function updateBookRead(
   _prev: BookFormState,
   formData: FormData,
 ): Promise<BookFormState> {
+  await requireUser();
   const values = readBookForm(formData);
   const result = validateBook(values);
   if (!result.ok) return { errors: result.errors, values };
@@ -84,6 +87,7 @@ export async function updateBookRead(
 }
 
 export async function deleteBookRead(readId: number): Promise<void> {
+  await requireUser();
   db.transaction((tx) => deleteRead(tx, readId));
   revalidatePath("/");
 }
@@ -94,6 +98,7 @@ export type ImportState =
   | { status: "done"; added: number; skipped: SkippedRow[] };
 
 export async function importCsv(_prev: ImportState, formData: FormData): Promise<ImportState> {
+  await requireUser();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
     return { status: "error", error: "Choose a CSV file to upload" };
@@ -112,6 +117,7 @@ export async function importCsv(_prev: ImportState, formData: FormData): Promise
 export type LookupResult = { ok: true; matches: Match[] } | { ok: false; error: string };
 
 export async function lookUpBooks(q: LookupQuery): Promise<LookupResult> {
+  await requireUser();
   if (!q.isbn.trim() && !q.title.trim()) {
     return { ok: false, error: "Type a title or an ISBN to look up" };
   }
@@ -124,9 +130,32 @@ export async function lookUpBooks(q: LookupQuery): Promise<LookupResult> {
 
 /** A picked match's description, which search results don't carry. "" if unknown or unreachable. */
 export async function lookUpDescription(openLibraryKey: string): Promise<string> {
+  await requireUser();
   try {
     return await workDescription(openLibraryKey);
   } catch {
     return "";
   }
+}
+
+export type LoginState = { error?: string; username?: string };
+
+export async function logIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const username = String(formData.get("username") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!(await startSession(username, password))) {
+    return { error: "That username and password don't match.", username };
+  }
+  redirect(safeNext(formData.get("next")));
+}
+
+export async function logOut(): Promise<void> {
+  await endSession();
+  redirect("/login");
+}
+
+export async function disconnectApp(id: number): Promise<void> {
+  const user = await requireUser();
+  revokeApiToken(user.id, id);
+  revalidatePath("/apps");
 }

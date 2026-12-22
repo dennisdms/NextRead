@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
 import { readById, usedGenres } from "@/lib/queries";
+import { Account } from "../../../Account";
 import { updateBookRead } from "../../../actions";
 import { BookForm } from "../../../BookForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditRead({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
   const id = Number((await params).id);
   const entry = Number.isInteger(id) ? readById(id) : undefined;
   if (!entry) notFound();
@@ -17,6 +20,7 @@ export default async function EditRead({ params }: { params: Promise<{ id: strin
         <Link href="/" className="wordmark">
           NextRead
         </Link>
+        <Account user={user} />
       </header>
       <p className="back">
         <Link href="/">Back to the reading log</Link>

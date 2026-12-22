@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { requireUser } from "@/lib/auth";
 import { allReads, countBy, usedGenres } from "@/lib/queries";
 import { FORMAT_HUE, formatDate, genreColors, NO_GENRE } from "@/lib/palette";
+import { Account } from "./Account";
 import { addBook } from "./actions";
 import { BookForm } from "./BookForm";
 import { PieByCount } from "./Charts";
@@ -10,7 +12,8 @@ import { Shelf } from "./Shelf";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const user = await requireUser();
   // One entry per read, so a reread counts twice in the charts and the log.
   const entries = allReads();
   const genres = usedGenres();
@@ -30,6 +33,7 @@ export default function Home() {
     <main className="page">
       <header className="masthead">
         <h1>NextRead</h1>
+        <Account user={user} />
       </header>
 
       <Shelf books={entries} colors={colors} />

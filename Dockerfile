@@ -45,11 +45,15 @@ ENV NODE_ENV=production \
   # SQLite file lives on a mounted volume so data survives container restarts.
   DATABASE_PATH=/data/nextread.db
 
-# The standalone server, its static assets, and the migrations folder, which the
-# server applies at startup (instrumentation.ts).
+# The standalone server, its static assets, the migrations folder, which the
+# server applies at startup (instrumentation.ts), and the user-management script.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/db/migrations ./db/migrations
+COPY --from=build /app/scripts ./scripts
+# pnpm's standalone output keeps better-sqlite3 only under .pnpm; give the
+# script a name it can import.
+RUN cd node_modules && ln -s .pnpm/better-sqlite3@*/node_modules/better-sqlite3 better-sqlite3
 
 # Run as the unprivileged `node` user and give it the data volume.
 RUN mkdir -p /data && chown -R node:node /data /app
