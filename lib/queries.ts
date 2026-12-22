@@ -1,10 +1,47 @@
-import { asc, isNotNull } from "drizzle-orm";
+import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { books } from "@/db/schema";
+import { books, covers, reads } from "@/db/schema";
 import type { Slice } from "@/app/Charts";
 
-export function allBooks() {
-  return db.select().from(books).orderBy(asc(books.dateFinished), asc(books.id)).all();
+/** A read with its book's details: one row of the reading log. */
+export type LogEntry = Awaited<ReturnType<typeof allReads>>[number];
+
+const entryColumns = {
+  id: reads.id,
+  bookId: reads.bookId,
+  dateFinished: reads.dateFinished,
+  format: reads.format,
+  title: books.title,
+  author: books.author,
+  genre: books.genre,
+};
+
+export function allReads() {
+  return db
+    .select(entryColumns)
+    .from(reads)
+    .innerJoin(books, eq(reads.bookId, books.id))
+    .orderBy(asc(reads.dateFinished), asc(reads.id))
+    .all();
+}
+
+/** A read with everything the edit form shows about its book. */
+export function readById(id: number) {
+  return db
+    .select({
+      ...entryColumns,
+      isbn: books.isbn,
+      pageCount: books.pageCount,
+      publishedYear: books.publishedYear,
+      description: books.description,
+      openLibraryKey: books.openLibraryKey,
+      hasCover: sql<number>`${covers.bookId} IS NOT NULL`,
+    })
+    .from(reads)
+    .innerJoin(books, eq(reads.bookId, books.id))
+    .leftJoin(covers, eq(covers.bookId, books.id))
+    .where(eq(reads.id, id))
+    .get();
 }
 
 export function usedGenres(): string[] {

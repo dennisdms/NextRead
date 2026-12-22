@@ -1,4 +1,4 @@
-import { FORMATS, type Format, type NewBook } from "@/db/schema";
+import { FORMATS, type Format } from "@/db/schema";
 
 export type BookInput = {
   date: string;
@@ -6,10 +6,30 @@ export type BookInput = {
   author: string;
   genre: string;
   format: string;
+  // Details a look-up can fill in. Blank or missing means unknown.
+  isbn?: string;
+  pageCount?: string;
+  publishedYear?: string;
+  description?: string;
+  openLibraryKey?: string;
 };
 
+/** What a book is, apart from any one reading of it. */
+export type BookFields = {
+  title: string;
+  author: string | null;
+  genre: string | null;
+  isbn: string | null;
+  pageCount: number | null;
+  publishedYear: number | null;
+  description: string | null;
+  openLibraryKey: string | null;
+};
+/** One reading of a book. */
+export type ReadFields = { dateFinished: string; format: Format };
+
 export type ValidationResult =
-  | { ok: true; book: NewBook }
+  | { ok: true; book: BookFields; read: ReadFields }
   | { ok: false; errors: string[] };
 
 const blankToNull = (s: string) => (s.trim() === "" ? null : s.trim());
@@ -26,17 +46,47 @@ export function validateBook(input: BookInput): ValidationResult {
   if (!title) errors.push("Title is required");
   if (!format) errors.push(`Format must be one of: ${FORMATS.join(", ")}`);
 
+  const isbn = blankToNull((input.isbn ?? "").replace(/[\s-]/g, ""));
+  if (isbn && !/^(\d{9}[\dX]|\d{13})$/i.test(isbn)) errors.push(`"${input.isbn}" is not a 10- or 13-digit ISBN`);
+  const pageCount = wholeNumber(input.pageCount, "Page count", 1, 100_000, errors);
+  const publishedYear = wholeNumber(input.publishedYear, "Year published", 0, 9999, errors);
+  const openLibraryKey = blankToNull(input.openLibraryKey ?? "");
+  if (openLibraryKey && !OPEN_LIBRARY_KEY.test(openLibraryKey)) errors.push("Open Library ID is not valid");
+
   if (errors.length > 0 || !format) return { ok: false, errors };
   return {
     ok: true,
     book: {
-      dateFinished: date,
       title,
       author: blankToNull(input.author),
       genre: blankToNull(input.genre),
-      format,
+      isbn: isbn?.toUpperCase() ?? null,
+      pageCount,
+      publishedYear,
+      description: blankToNull(input.description ?? ""),
+      openLibraryKey,
     },
+    read: { dateFinished: date, format },
   };
+}
+
+export const OPEN_LIBRARY_KEY = /^\/works\/OL\d+W$/;
+
+function wholeNumber(
+  value: string | undefined,
+  label: string,
+  min: number,
+  max: number,
+  errors: string[],
+): number | null {
+  const v = (value ?? "").trim();
+  if (!v) return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < min || n > max) {
+    errors.push(`${label} must be a whole number from ${min} to ${max}`);
+    return null;
+  }
+  return n;
 }
 
 export function matchFormat(value: string): Format | null {

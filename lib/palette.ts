@@ -1,5 +1,3 @@
-import type { Book } from "@/db/schema";
-
 export const NO_GENRE = "(no genre)";
 
 // Book-cloth hues, in a fixed order checked for colour-blind separation between
@@ -21,10 +19,10 @@ export const NEUTRAL_HUE = "#8A8F98";
 export const FORMAT_HUE = "#1E2340";
 
 /**
- * Gives each genre a colour in the order genres were first entered (by id, not
- * by date finished), so logging an older book later doesn't repaint the rest.
+ * Gives each genre a colour in the order genres were first entered (by book id,
+ * not by date finished), so logging an older book later doesn't repaint the rest.
  */
-export function genreColors(books: Pick<Book, "id" | "genre">[]): Map<string, string> {
+export function genreColors(books: { id: number; genre: string | null }[]): Map<string, string> {
   const colors = new Map<string, string>([[NO_GENRE, NEUTRAL_HUE]]);
   let next = 0;
   for (const { genre } of [...books].sort((a, b) => a.id - b.id)) {

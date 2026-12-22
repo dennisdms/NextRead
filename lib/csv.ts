@@ -1,11 +1,11 @@
 import Papa from "papaparse";
-import type { NewBook } from "@/db/schema";
 import { FORMATS } from "@/db/schema";
-import { matchFormat, usDateToIso, validateBook } from "./books";
+import { type BookFields, matchFormat, type ReadFields, usDateToIso, validateBook } from "./books";
 
 export type SkippedRow = { line: number; reasons: string[] };
+export type CsvRow = { book: BookFields; read: ReadFields };
 export type CsvResult =
-  | { ok: true; books: NewBook[]; skipped: SkippedRow[] }
+  | { ok: true; rows: CsvRow[]; skipped: SkippedRow[] }
   | { ok: false; error: string };
 
 const COLUMNS = ["Date", "Title", "Author", "Genre", "Format"] as const;
@@ -24,7 +24,7 @@ export function parseBooksCsv(text: string): CsvResult {
   }
   const col = (c: (typeof COLUMNS)[number]) => fields.find((f) => f.toLowerCase() === c.toLowerCase())!;
 
-  const books: NewBook[] = [];
+  const rows: CsvRow[] = [];
   const skipped: SkippedRow[] = [];
 
   parsed.data.forEach((row, i) => {
@@ -54,8 +54,8 @@ export function parseBooksCsv(text: string): CsvResult {
       format: rawFormat,
     });
     if (reasons.length > 0 || !result.ok) skipped.push({ line, reasons });
-    else books.push(result.book);
+    else rows.push({ book: result.book, read: result.read });
   });
 
-  return { ok: true, books, skipped };
+  return { ok: true, rows, skipped };
 }

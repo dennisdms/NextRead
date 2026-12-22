@@ -23,7 +23,7 @@ export function ImportForm() {
       {state.status === "done" && (
         <div role="status" className="message">
           <p>
-            Added {state.added} book{state.added === 1 ? "" : "s"}.
+            Added {state.added} read{state.added === 1 ? "" : "s"}.
             {state.skipped.length > 0 &&
               ` Skipped ${state.skipped.length} row${state.skipped.length === 1 ? "" : "s"}:`}
           </p>

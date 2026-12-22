@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Book } from "@/db/schema";
+import type { LogEntry } from "@/lib/queries";
 import { formatDate, NEUTRAL_HUE, NO_GENRE, sinceDate, textOn } from "@/lib/palette";
 
 // A stable number per book, so a spine keeps its size between renders.
@@ -21,10 +21,10 @@ const LIFT = 12;
 const GAP = 8;
 const EDGE = 8;
 
-type Active = { book: Book; spine: HTMLElement };
+type Active = { book: LogEntry; spine: HTMLElement };
 type Position = { left: number; top: number; caret: number; below: boolean };
 
-export function Shelf({ books, colors }: { books: Book[]; colors: Map<string, string> }) {
+export function Shelf({ books, colors }: { books: LogEntry[]; colors: Map<string, string> }) {
   const [active, setActive] = useState<Active | null>(null);
   const [pos, setPos] = useState<Position | null>(null);
   const blockRef = useRef<HTMLElement>(null);
@@ -32,7 +32,7 @@ export function Shelf({ books, colors }: { books: Book[]; colors: Map<string, st
   const hideTimer = useRef<number>(undefined);
   const lastPointer = useRef("mouse");
 
-  const show = (book: Book, spine: HTMLElement) => {
+  const show = (book: LogEntry, spine: HTMLElement) => {
     window.clearTimeout(hideTimer.current);
     setActive({ book, spine });
   };

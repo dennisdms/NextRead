@@ -1,16 +1,24 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
-import { books } from "@/db/schema";
 import { type BookInput, validateBook } from "@/lib/books";
 import { parseBooksCsv, type SkippedRow } from "@/lib/csv";
+import { type CoverChange, deleteRead, logRead, updateRead } from "@/lib/log";
+import { downloadCover, type LookupQuery, type Match, searchBooks, workDescription } from "@/lib/openlibrary";
 
-export type BookFormState = { errors: string[]; values?: BookInput; saved?: number };
+export type FormValues = BookInput & { cover?: string };
 
-function readBookForm(formData: FormData): BookInput {
+export type BookFormState = {
+  errors: string[];
+  values?: FormValues;
+  saved?: number;
+  /** Said after a save, e.g. that it was logged as a reread. */
+  notice?: string;
+};
+
+function readBookForm(formData: FormData): FormValues {
   const str = (k: string) => String(formData.get(k) ?? "");
   return {
     date: str("date"),
@@ -18,33 +26,65 @@ function readBookForm(formData: FormData): BookInput {
     author: str("author"),
     genre: str("genre"),
     format: str("format"),
+    isbn: str("isbn"),
+    pageCount: str("pageCount"),
+    publishedYear: str("publishedYear"),
+    description: str("description"),
+    openLibraryKey: str("openLibraryKey"),
+    cover: str("cover"),
   };
 }
+
+/**
+ * The form's cover field: blank keeps the cover, "remove" drops it, and an Open
+ * Library cover id downloads that cover now, so it's kept even if they lose it.
+ */
+async function readCover(value: string): Promise<CoverChange | null> {
+  if (value === "remove") return { kind: "remove" };
+  if (!/^\d+$/.test(value)) return { kind: "keep" };
+  try {
+    return { kind: "set", ...(await downloadCover(value)) };
+  } catch {
+    return null;
+  }
+}
+
+const COVER_FAILED = "Couldn't download the cover from Open Library. Try again, or remove the cover.";
 
 export async function addBook(prev: BookFormState, formData: FormData): Promise<BookFormState> {
   const values = readBookForm(formData);
   const result = validateBook(values);
   if (!result.ok) return { errors: result.errors, values };
-  db.insert(books).values(result.book).run();
+  const cover = await readCover(values.cover ?? "");
+  if (!cover) return { errors: [COVER_FAILED], values };
+  const { book, read } = result;
+  const { reread, title } = db.transaction((tx) => logRead(tx, book, read, cover));
   revalidatePath("/");
-  return { errors: [], saved: (prev.saved ?? 0) + 1 };
+  return {
+    errors: [],
+    saved: (prev.saved ?? 0) + 1,
+    notice: reread ? `Logged another read of ${title}.` : undefined,
+  };
 }
 
-export async function updateBook(
-  id: number,
+export async function updateBookRead(
+  readId: number,
   _prev: BookFormState,
   formData: FormData,
 ): Promise<BookFormState> {
   const values = readBookForm(formData);
   const result = validateBook(values);
   if (!result.ok) return { errors: result.errors, values };
-  db.update(books).set(result.book).where(eq(books.id, id)).run();
+  const cover = await readCover(values.cover ?? "");
+  if (!cover) return { errors: [COVER_FAILED], values };
+  const { book, read } = result;
+  if (!db.transaction((tx) => updateRead(tx, readId, book, read, cover))) notFound();
   revalidatePath("/");
   redirect("/");
 }
 
-export async function deleteBook(id: number): Promise<void> {
-  db.delete(books).where(eq(books.id, id)).run();
+export async function deleteBookRead(readId: number): Promise<void> {
+  db.transaction((tx) => deleteRead(tx, readId));
   revalidatePath("/");
 }
 
@@ -60,11 +100,33 @@ export async function importCsv(_prev: ImportState, formData: FormData): Promise
   }
   const result = parseBooksCsv(await file.text());
   if (!result.ok) return { status: "error", error: result.error };
-  if (result.books.length > 0) {
+  if (result.rows.length > 0) {
     db.transaction((tx) => {
-      for (const b of result.books) tx.insert(books).values(b).run();
+      for (const { book, read } of result.rows) logRead(tx, book, read);
     });
   }
   revalidatePath("/");
-  return { status: "done", added: result.books.length, skipped: result.skipped };
+  return { status: "done", added: result.rows.length, skipped: result.skipped };
+}
+
+export type LookupResult = { ok: true; matches: Match[] } | { ok: false; error: string };
+
+export async function lookUpBooks(q: LookupQuery): Promise<LookupResult> {
+  if (!q.isbn.trim() && !q.title.trim()) {
+    return { ok: false, error: "Type a title or an ISBN to look up" };
+  }
+  try {
+    return { ok: true, matches: await searchBooks(q) };
+  } catch {
+    return { ok: false, error: "Couldn't reach Open Library. Try again, or fill in the details yourself." };
+  }
+}
+
+/** A picked match's description, which search results don't carry. "" if unknown or unreachable. */
+export async function lookUpDescription(openLibraryKey: string): Promise<string> {
+  try {
+    return await workDescription(openLibraryKey);
+  } catch {
+    return "";
+  }
 }

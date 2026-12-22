@@ -1,7 +1,8 @@
 # NextRead
 
 A reading log: record the books you finish, import them from a CSV, and see
-them broken down by genre and format.
+them broken down by genre and format. Look a book up on Open Library to fill
+in its author, ISBN, page count, year, description and cover.
 
 Built with Next.js, SQLite (via Drizzle), and Recharts.
 
@@ -65,6 +66,22 @@ Date,Title,Author,Genre,Format
 Rows with a missing or invalid date, a missing title, or an unknown format are
 skipped, and the page lists each skipped line and why it was skipped. Importing
 the same file twice adds the rows twice.
+
+Each row is one read. A row with the same title and author as a book already
+logged (ignoring case) is added as another read of that book, which keeps its
+genre unless it had none. Importing never looks anything up on Open Library.
+
+## Looking books up
+
+"Look up" in the add and edit forms searches Open Library by title and author,
+or by ISBN if one is filled in. Picking a match fills only the fields that are
+empty; where a field already has something different, the match's value is
+offered next to it with "Use this". Genre is never filled in from Open Library:
+its subjects are offered as chips, and one is picked for you only if it's a
+genre you already use.
+
+The cover is downloaded when you save and kept in the database, so a backup of
+the database file includes every cover.
 
 ## Design
 

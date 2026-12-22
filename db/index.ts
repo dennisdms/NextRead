@@ -9,6 +9,8 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const globalForDb = globalThis as unknown as { sqlite?: Database.Database };
 const sqlite = globalForDb.sqlite ?? new Database(dbPath);
+// SQLite leaves foreign keys off unless asked, so ON DELETE CASCADE needs this.
+sqlite.pragma("foreign_keys = ON");
 if (process.env.NODE_ENV !== "production") globalForDb.sqlite = sqlite;
 
 export const db = drizzle(sqlite, { schema });
