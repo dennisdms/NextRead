@@ -74,3 +74,18 @@ Edit `db/schema.ts`, then:
 pnpm db:generate   # writes a new migration to db/migrations
 pnpm db:migrate
 ```
+
+## Deploying
+
+Every push to `main` builds the Docker image and pushes it to
+`ghcr.io/dennisdms/nextread:main-<commit time>-<sha>`
+(`.github/workflows/build.yml`). Only the 5 newest images are kept.
+
+The container serves on port 3000 and keeps its SQLite file at
+`/data/nextread.db`, so mount a volume at `/data`. Pending migrations are
+applied when the server starts (`instrumentation.ts`).
+
+```sh
+docker build -t nextread .
+docker run -p 3000:3000 -v nextread-data:/data nextread
+```

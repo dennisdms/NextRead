@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+  # Manual rebuild, e.g. after a cluster rebuild.
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # The homelab repo deploys this: bump the tag in its nextread stack.
+      - name: Build and push the image
+        env:
+          REGISTRY: ghcr.io
+          IMAGE: dennisdms/nextread
+        run: |
+          set -eu
+          # main-<commit time>-<sha> sorts by time.
+          TAG="main-$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)"
+
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login "$REGISTRY" -u "${{ github.actor }}" --password-stdin
+          docker build -t "$REGISTRY/$IMAGE:$TAG" .
+          docker push "$REGISTRY/$IMAGE:$TAG"
+
+          echo "Pushed $REGISTRY/$IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
+
+  # Keep the 5 newest tagged images. Treats each multi-arch image and its
+  # untagged platform/attestation manifests as one, so kept images stay pullable.
+  cleanup:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Delete old images
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: nextread
+          keep-n-tagged: 5
+          delete-untagged: true
+          validate: true

@@ -1,0 +1,9 @@
+# Build context hygiene — keep the image build fast and reproducible.
+node_modules
+.next
+data
+.git
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+.env*
