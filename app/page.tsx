@@ -14,6 +14,7 @@ export default async function Home() {
 
   return (
     <ReadingLog
+      username={user.username}
       entries={entries}
       colors={genreColors(entries.map((e) => ({ id: e.bookId, genre: e.genre })))}
       genres={usedGenres()}

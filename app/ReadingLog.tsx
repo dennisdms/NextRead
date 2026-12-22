@@ -12,6 +12,7 @@ import { OpenBook } from "./OpenBook";
 import { Shelf } from "./Shelf";
 
 type Props = {
+  username: string;
   /** Every read, oldest first. A reread is its own entry. */
   entries: LogEntry[];
   colors: Map<string, string>;
@@ -25,7 +26,7 @@ type Props = {
 
 type Popup = { kind: "add"; initial: FormValues } | { kind: "import" | "apps" | "account" };
 
-export function ReadingLog({ entries, colors, genres, byGenre, byFormat, apps, account }: Props) {
+export function ReadingLog({ username, entries, colors, genres, byGenre, byFormat, apps, account }: Props) {
   const [openId, setOpenId] = useState<number | null>(null);
   const [popup, setPopup] = useState<Popup | null>(null);
   const [query, setQuery] = useState("");
@@ -71,6 +72,8 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, apps, a
 
   return (
     <>
+      <h1 className="bookshelf-title">{username}&rsquo;s Bookshelf</h1>
+
       <Shelf
         books={entries}
         colors={colors}
@@ -78,17 +81,15 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, apps, a
         addedId={added?.readId}
         found={found}
         onOpen={toggle}
-        onAdd={() => add()}
       />
 
       <main className="desk">
-        <header className="desk-top">
-          <h1>NextRead</h1>
+        <div className="desk-top">
           <input
             type="search"
             className="find"
-            aria-label="Find in the log"
-            placeholder="Title, author or genre"
+            aria-label="Find a book by title, author or genre"
+            placeholder="Find a book"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -106,7 +107,7 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, apps, a
               <AccountIcon />
             </Tool>
           </div>
-        </header>
+        </div>
 
         <aside className="tallies" aria-label="Reads by genre and format">
           {byGenre.length > 0 && (

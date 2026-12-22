@@ -54,7 +54,7 @@ Genre colours are eight book-cloth hues, in this fixed order:
 
 ## Typography
 
-- **Literata** for the wordmark, headings, book titles, and what you type into
+- **Literata** for the page title, headings, book titles, and what you type into
   a field. It was designed for reading books on screens, so book titles are
   set in a book face. The one exception is the title on a spine: spines are
   narrow, so it's in Barlow, without the subtitle, in ink or paper, whichever
@@ -70,18 +70,21 @@ use tabular figures.
 
 ## Layout
 
-- **Shelf.** One board across the top of the page, pinned while the log scrolls
-  under it. It scrolls sideways and starts at the newest books, so it never
+- **Title.** "<username>'s Bookshelf" at the very top, above the shelf. It
+  scrolls away and leaves the shelf pinned. The login and connect pages, where
+  there is no bookshelf yet, say "NextRead" instead.
+- **Shelf.** One board across the page under the title, pinned while the log
+  scrolls under it. It scrolls sideways and starts at the newest books, so it never
   grows down and pushes the log away. Each year's number stands before its
-  books. The dashed gap at the end is where the next read goes, and opens the
-  add form.
+  books. It only holds books: adding one is the plus button's job.
 - **Log.** Under the shelf, newest first, grouped by year, and on screen as
   soon as the page loads.
 - **Open book.** Two pages in an ink cover, directly under its row: what the
   book is on the left, when you read it on the right. Editing replaces the
   pages with the form. One book is open at a time, and nothing is open when the
   page loads.
-- **Side column.** Wordmark, find box, a row of icon buttons, then a bar per genre and per format.
+- **Side column.** Find box, a row of icon buttons, then a bar per genre and
+  per format.
   Finding or picking a genre narrows the log and fades the other spines rather
   than removing them, so the shelf keeps its shape.
 - **Popups.** One per icon button: add a book, import a CSV, connected apps (the

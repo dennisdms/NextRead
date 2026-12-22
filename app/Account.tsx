@@ -1,7 +1,7 @@
 import type { User } from "@/lib/auth";
 import { logOut } from "./actions";
 
-/** Who's logged in, beside the wordmark. */
+/** Who's logged in, and a way out. */
 export function Account({ user }: { user: User }) {
   return (
     <nav className="account" aria-label="Account">

@@ -44,11 +44,10 @@ type Props = {
   /** Reads the find box and genre leave on the shelf; the rest fade. */
   found: Set<number>;
   onOpen: (id: number) => void;
-  onAdd: () => void;
 };
 
 /** Every read as a spine, oldest on the left, on one board that scrolls sideways. */
-export function Shelf({ books, colors, openId, addedId, found, onOpen, onAdd }: Props) {
+export function Shelf({ books, colors, openId, addedId, found, onOpen }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   // Start at the newest books.
@@ -125,9 +124,6 @@ export function Shelf({ books, colors, openId, addedId, found, onOpen, onAdd }: 
             </button>,
           ];
         })}
-        <button type="button" className="shelf-add" aria-label="Add a book" onClick={onAdd}>
-          +
-        </button>
       </div>
     </section>
   );

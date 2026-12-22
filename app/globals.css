@@ -130,6 +130,12 @@ h2 {
   color: var(--ink-soft);
 }
 
+/* Whose shelf it is, above it. Scrolls away; the shelf stays. */
+.bookshelf-title {
+  padding: 1.25rem var(--gutter) 0.5rem;
+  overflow-wrap: anywhere;
+}
+
 /* Shelf: one spine per read, on a board that scrolls sideways and stays pinned */
 
 .shelf {
@@ -149,6 +155,8 @@ h2 {
   gap: 2px;
   width: max-content;
   min-width: 100%;
+  /* Still a shelf before the first book. */
+  min-height: 132px;
   padding: 0 var(--gutter);
   border-bottom: 4px solid var(--ink);
 }
@@ -225,26 +233,6 @@ h2 {
   box-shadow: 0 12px 12px -6px rgb(30 35 64 / 0.5);
 }
 
-/* The gap where the next read goes. */
-.shelf-add {
-  flex: none;
-  width: 40px;
-  height: 132px;
-  margin: 0 0 0 8px;
-  border: 2px dashed rgb(30 35 64 / 0.5);
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: none;
-  color: var(--ink);
-  font-family: var(--label);
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-
-.shelf-add:hover {
-  background: rgb(30 35 64 / 0.08);
-}
-
 /* A pinned shelf would leave no room for the log on a phone held sideways. */
 @media (max-height: 34rem) {
   :root {
@@ -279,7 +267,7 @@ h2 {
   }
 }
 
-/* The desk under the shelf: the wordmark, find box and tallies beside the log */
+/* The desk under the shelf: the find box, buttons and tallies beside the log */
 
 .desk {
   display: grid;
@@ -292,14 +280,13 @@ h2 {
 
 .desk-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 0.5rem;
+  gap: 0.75rem;
 }
 
 .desk-top .find {
-  order: 1;
+  flex: 1;
+  min-width: 0;
 }
 
 .find {
@@ -364,15 +351,9 @@ h2 {
 
   .desk-top {
     display: grid;
-    justify-content: stretch;
     gap: 1rem;
     align-content: start;
   }
-
-  .desk-top .find {
-    order: 0;
-  }
-
 }
 
 /* Tallies: a bar per genre, which also filters the log, and per format */
