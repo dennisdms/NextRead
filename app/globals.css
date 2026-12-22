@@ -148,15 +148,35 @@ h2 {
   height: var(--shelf-height);
 }
 
-.spine::before {
-  content: "";
+.spine-face {
+  display: flex;
+  justify-content: center;
   width: 100%;
   height: var(--spine-height);
+  padding: 6px 0;
   background-color: var(--spine-color);
   border-radius: 2px 2px 0 0;
 }
 
-.spine.striped::before,
+/* Reads top to bottom, like an English-language spine. */
+.spine-title {
+  writing-mode: vertical-rl;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--spine-text);
+  /* A halo in the spine colour keeps the title clear of audiobook stripes. */
+  text-shadow:
+    0 0 2px var(--spine-color),
+    0 0 2px var(--spine-color);
+}
+
+.spine.striped .spine-face,
 .swatch.striped {
   background-image: repeating-linear-gradient(
     45deg,
@@ -166,7 +186,7 @@ h2 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .spine::before {
+  .spine-face {
     animation: shelve 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     animation-delay: calc(var(--i) * 16ms);
   }

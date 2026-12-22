@@ -51,7 +51,9 @@ Genre colours are eight book-cloth hues, in this fixed order:
 
 - **Literata** for the wordmark, headings, book titles, and what you type into
   a field. It was designed for reading books on screens, so book titles are
-  set in a book face.
+  set in a book face. The one exception is the title on a spine: spines are
+  narrow, so it's in Barlow, without the subtitle, cut with an ellipsis, in ink
+  or paper, whichever reads better on the genre's colour.
 - **Barlow Semi Condensed** for everything that describes a book rather than
   names it: dates, authors, genres, labels, buttons, chart legends. Its narrow
   width keeps the log's columns compact, and it is plainly different from
