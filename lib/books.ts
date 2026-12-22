@@ -36,15 +36,22 @@ const blankToNull = (s: string) => (s.trim() === "" ? null : s.trim());
 
 /** Validates a book whose date is already ISO (YYYY-MM-DD). */
 export function validateBook(input: BookInput): ValidationResult {
-  const errors: string[] = [];
-  const date = input.date.trim();
-  const title = input.title.trim();
-  const format = matchFormat(input.format);
+  const book = validateBookFields(input);
+  const read = validateReadFields(input.date, input.format);
+  const errors = [...(book.ok ? [] : book.errors), ...(read.ok ? [] : read.errors)];
+  if (!book.ok || !read.ok) return { ok: false, errors };
+  return { ok: true, book: book.book, read: read.read };
+}
 
-  if (!date) errors.push("Date finished is required");
-  else if (!isValidIsoDate(date)) errors.push(`"${date}" is not a valid date`);
+export type BookFieldsInput = Omit<BookInput, "date" | "format">;
+
+/** Validates what a book is: title, author, genre and details. */
+export function validateBookFields(
+  input: BookFieldsInput,
+): { ok: true; book: BookFields } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  const title = input.title.trim();
   if (!title) errors.push("Title is required");
-  if (!format) errors.push(`Format must be one of: ${FORMATS.join(", ")}`);
 
   const isbn = blankToNull((input.isbn ?? "").replace(/[\s-]/g, ""));
   if (isbn && !/^(\d{9}[\dX]|\d{13})$/i.test(isbn)) errors.push(`"${input.isbn}" is not a 10- or 13-digit ISBN`);
@@ -53,7 +60,7 @@ export function validateBook(input: BookInput): ValidationResult {
   const openLibraryKey = blankToNull(input.openLibraryKey ?? "");
   if (openLibraryKey && !OPEN_LIBRARY_KEY.test(openLibraryKey)) errors.push("Open Library ID is not valid");
 
-  if (errors.length > 0 || !format) return { ok: false, errors };
+  if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
     book: {
@@ -66,7 +73,35 @@ export function validateBook(input: BookInput): ValidationResult {
       description: blankToNull(input.description ?? ""),
       openLibraryKey,
     },
-    read: { dateFinished: date, format },
+  };
+}
+
+/** Validates one reading: an ISO date and a format. */
+export function validateReadFields(
+  dateInput: string,
+  formatInput: string,
+): { ok: true; read: ReadFields } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  const date = dateInput.trim();
+  const format = matchFormat(formatInput);
+  if (!date) errors.push("Date finished is required");
+  else if (!isValidIsoDate(date)) errors.push(`"${date}" is not a valid date`);
+  if (!format) errors.push(`Format must be one of: ${FORMATS.join(", ")}`);
+  if (errors.length > 0 || !format) return { ok: false, errors };
+  return { ok: true, read: { dateFinished: date, format } };
+}
+
+/** A stored book as the strings a form or tool would send, for re-validating after a change. */
+export function bookToInput(book: BookFields): BookFieldsInput {
+  return {
+    title: book.title,
+    author: book.author ?? "",
+    genre: book.genre ?? "",
+    isbn: book.isbn ?? "",
+    pageCount: book.pageCount?.toString() ?? "",
+    publishedYear: book.publishedYear?.toString() ?? "",
+    description: book.description ?? "",
+    openLibraryKey: book.openLibraryKey ?? "",
   };
 }
 

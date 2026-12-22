@@ -83,6 +83,24 @@ genre you already use.
 The cover is downloaded when you save and kept in the database, so a backup of
 the database file includes every cover.
 
+## Using it from Claude Code (MCP)
+
+The app serves an MCP server at `/mcp`, so you can log books, edit them, ask
+about your reading, and fill in details from Open Library by prompting Claude
+Code. Add it once, using the address you reach the app at:
+
+```sh
+claude mcp add --transport http --scope user nextread http://<host>:3000/mcp
+```
+
+Then ask things like "log Piranesi by Susanna Clarke, finished yesterday, as an
+audiobook" or "fill in details from Open Library for every book that hasn't
+been matched yet". Matches only fill empty fields and never set genre, the
+same as the form's Look up.
+
+There is no authentication: anyone who can reach the app can change the log
+through `/mcp`. Only serve it on a private network such as Tailscale.
+
 ## Design
 
 The visual direction, and the reasoning behind it, is in [DESIGN.md](DESIGN.md).

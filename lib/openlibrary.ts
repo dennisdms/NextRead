@@ -37,6 +37,9 @@ type SearchDoc = {
   subject?: string[];
 };
 
+const SEARCH_FIELDS =
+  "key,title,subtitle,author_name,first_publish_year,number_of_pages_median,isbn,cover_i,subject";
+
 /** Searches by ISBN if one is given, otherwise by title and author. */
 export async function searchBooks(q: LookupQuery): Promise<Match[]> {
   const url = new URL("https://openlibrary.org/search.json");
@@ -47,24 +50,43 @@ export async function searchBooks(q: LookupQuery): Promise<Match[]> {
     if (q.author.trim()) url.searchParams.set("author", q.author.trim());
   }
   url.searchParams.set("limit", "8");
-  url.searchParams.set(
-    "fields",
-    "key,title,subtitle,author_name,first_publish_year,number_of_pages_median,isbn,cover_i,subject",
-  );
+  url.searchParams.set("fields", SEARCH_FIELDS);
   const data = (await getJson(url)) as { docs?: SearchDoc[] };
-  return (data.docs ?? [])
-    .filter((d) => d.key && OPEN_LIBRARY_KEY.test(d.key) && d.title)
-    .map((d) => ({
-      openLibraryKey: d.key!,
-      title: d.subtitle ? `${d.title}: ${d.subtitle}` : d.title!,
-      author: (d.author_name ?? []).slice(0, 3).join(", "),
-      publishedYear: d.first_publish_year ? String(d.first_publish_year) : "",
-      pageCount: d.number_of_pages_median ? String(d.number_of_pages_median) : "",
-      // Searching by ISBN means that edition; otherwise prefer an ISBN-13.
-      isbn: isbn || (d.isbn ?? []).find((i) => /^\d{13}$/.test(i)) || (d.isbn ?? [])[0] || "",
-      coverId: d.cover_i && d.cover_i > 0 ? String(d.cover_i) : "",
-      subjects: usefulSubjects(d.subject ?? []),
-    }));
+  return (data.docs ?? []).flatMap((d) => toMatch(d, isbn) ?? []);
+}
+
+/**
+ * One work by its key, with its description, or null if Open Library doesn't
+ * know it. `isbn` names the edition you have, if you know it.
+ */
+export async function getWork(
+  openLibraryKey: string,
+  isbn = "",
+): Promise<(Match & { description: string }) | null> {
+  if (!OPEN_LIBRARY_KEY.test(openLibraryKey)) return null;
+  const url = new URL("https://openlibrary.org/search.json");
+  url.searchParams.set("q", `key:${openLibraryKey}`);
+  url.searchParams.set("limit", "1");
+  url.searchParams.set("fields", SEARCH_FIELDS);
+  const data = (await getJson(url)) as { docs?: SearchDoc[] };
+  const match = data.docs?.[0] ? toMatch(data.docs[0], isbn.replace(/[\s-]/g, "")) : null;
+  if (!match || match.openLibraryKey !== openLibraryKey) return null;
+  return { ...match, description: await workDescription(openLibraryKey) };
+}
+
+function toMatch(d: SearchDoc, isbn: string): Match | null {
+  if (!d.key || !OPEN_LIBRARY_KEY.test(d.key) || !d.title) return null;
+  return {
+    openLibraryKey: d.key,
+    title: d.subtitle ? `${d.title}: ${d.subtitle}` : d.title,
+    author: (d.author_name ?? []).slice(0, 3).join(", "),
+    publishedYear: d.first_publish_year ? String(d.first_publish_year) : "",
+    pageCount: d.number_of_pages_median ? String(d.number_of_pages_median) : "",
+    // Searching by ISBN means that edition; otherwise prefer an ISBN-13.
+    isbn: isbn || (d.isbn ?? []).find((i) => /^\d{13}$/.test(i)) || (d.isbn ?? [])[0] || "",
+    coverId: d.cover_i && d.cover_i > 0 ? String(d.cover_i) : "",
+    subjects: usefulSubjects(d.subject ?? []),
+  };
 }
 
 // Subjects are library tags. Keep the ones that read like genres.
