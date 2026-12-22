@@ -63,3 +63,16 @@ export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
+
+const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+/** How long ago an ISO date was, roughly: "yesterday", "3 weeks ago", "2 years ago". */
+export function sinceDate(iso: string, now = new Date()): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today - Date.UTC(y, m - 1, d)) / 86_400_000);
+  if (days < 14) return relative.format(-Math.max(days, 0), "day");
+  if (days < 60) return relative.format(-Math.round(days / 7), "week");
+  if (days < 730) return relative.format(-Math.floor(days / 30.44), "month");
+  return relative.format(-Math.floor(days / 365.25), "year");
+}

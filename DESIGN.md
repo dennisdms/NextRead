@@ -86,9 +86,17 @@ each pie, in the same type as the log, and in a tooltip on hover.
 
 ## Motion
 
-One moment: when the page loads, spines drop onto the shelf in order. A book
-you add drops in the same way. Nothing else animates, and the drop is skipped
-for anyone who has asked their system for reduced motion.
+Two moments, both on the shelf:
+
+- When the page loads, spines drop onto the shelf in order. A book you add
+  drops in the same way.
+- Hovering a spine (or tapping it on a touch screen) pulls it up off the
+  board, and a small ink card grows out of it with the book's title, author,
+  date finished, genre, and format. Moving along the shelf slides the card
+  from book to book rather than reopening it.
+
+Nothing else animates. For anyone who has asked their system for reduced
+motion, the drop, the lift, and the card's growth all happen instantly.
 
 ## Tone
 
