@@ -157,5 +157,5 @@ export async function logOut(): Promise<void> {
 export async function disconnectApp(id: number): Promise<void> {
   const user = await requireUser();
   revokeApiToken(user.id, id);
-  revalidatePath("/apps");
+  revalidatePath("/");
 }

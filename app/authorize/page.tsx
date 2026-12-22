@@ -45,7 +45,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
             <h2>Connect {client.name}?</h2>
             <p className="consent">
               <strong>{client.name}</strong> will be able to read and change your reading log until you
-              disconnect it on the connected apps page.
+              disconnect it under Apps on the main page.
             </p>
             <form method="post" action="/authorize/decision" className="consent-actions">
               <input type="hidden" name="client_id" value={client.clientId} />

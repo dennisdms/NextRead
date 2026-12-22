@@ -1,6 +1,6 @@
 "use client";
 
-import { disconnectApp } from "../actions";
+import { disconnectApp } from "./actions";
 
 export function DisconnectButton({ id, name }: { id: number; name: string }) {
   return (

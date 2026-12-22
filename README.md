@@ -121,7 +121,7 @@ keeps the token it's given; do this once per machine.
 This is OAuth as the MCP spec lays it out (`lib/oauth.ts`): clients register
 themselves, and only clients running on your own machine can be connected
 (their redirect address must be `localhost`). Tokens don't expire. See and
-disconnect clients on the **Connected apps** page.
+disconnect clients under **Apps**, beside your username.
 
 Behind a proxy, set `PUBLIC_URL` (e.g. `https://reading.example.com`) so the
 OAuth metadata gives the address clients reach the app at.

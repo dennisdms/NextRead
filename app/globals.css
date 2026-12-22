@@ -991,7 +991,7 @@ h2 {
   font-weight: 500;
 }
 
-/* Login, connecting an app, connected apps */
+/* Login, connecting an app */
 
 .login {
   margin-top: 2rem;
@@ -1016,11 +1016,41 @@ h2 {
   gap: 0.75rem;
 }
 
-.apps-list {
-  margin-top: 1.5rem;
+.apps {
+  position: relative;
 }
 
-.apps-list li {
+.apps summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  list-style: none;
+}
+
+.apps summary::-webkit-details-marker {
+  display: none;
+}
+
+.apps summary:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.apps-menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  width: min(24rem, calc(100vw - 2rem));
+  margin-top: 0.5rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
+}
+
+.apps-menu li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1029,18 +1059,26 @@ h2 {
   border-bottom: 1px solid var(--rule);
 }
 
+.apps-menu li:last-child {
+  border-bottom: 0;
+}
+
+.apps-menu .empty {
+  margin: 0.6rem 0;
+}
+
 .app-name {
+  font-family: var(--reading);
   font-weight: 600;
 }
 
 .app-meta {
   flex: 1;
-  font-family: var(--label);
   font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 
-.apps-list form {
+.apps-menu form {
   font-family: var(--label);
   font-size: 0.9375rem;
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { listApiTokens, requireUser } from "@/lib/auth";
 import { readById, usedGenres } from "@/lib/queries";
 import { Account } from "../../../Account";
 import { updateBookRead } from "../../../actions";
@@ -20,7 +20,7 @@ export default async function EditRead({ params }: { params: Promise<{ id: strin
         <Link href="/" className="wordmark">
           NextRead
         </Link>
-        <Account user={user} />
+        <Account user={user} apps={listApiTokens(user.id)} />
       </header>
       <p className="back">
         <Link href="/">Back to the reading log</Link>

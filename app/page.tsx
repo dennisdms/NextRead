@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { listApiTokens, requireUser } from "@/lib/auth";
 import { allReads, countBy, usedGenres } from "@/lib/queries";
 import { FORMAT_HUE, formatDate, genreColors, NO_GENRE } from "@/lib/palette";
 import { Account } from "./Account";
@@ -33,7 +33,7 @@ export default async function Home() {
     <main className="page">
       <header className="masthead">
         <h1>NextRead</h1>
-        <Account user={user} />
+        <Account user={user} apps={listApiTokens(user.id)} />
       </header>
 
       <Shelf books={entries} colors={colors} />

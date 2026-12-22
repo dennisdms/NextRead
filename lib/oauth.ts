@@ -8,7 +8,7 @@ import { createApiToken } from "./auth";
 // (/register), the owner logs in and allows it (/authorize), and the client
 // swaps the code it's sent for a bearer token (/token). Only clients that run
 // on the owner's machine are allowed: redirect URIs must be loopback. Tokens
-// don't expire; they're revoked on the connected apps page.
+// don't expire; they're revoked from the account menu.
 
 const CODE_MINUTES = 5;
 
