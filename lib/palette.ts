@@ -2,7 +2,7 @@ export const NO_GENRE = "(no genre)";
 
 // Book-cloth hues, in a fixed order checked for colour-blind separation between
 // neighbours on the paper background. See DESIGN.md before changing them.
-const GENRE_HUES = [
+export const GENRE_HUES = [
   "#2B5FB3",
   "#D9961A",
   "#A3283F",

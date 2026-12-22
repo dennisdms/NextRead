@@ -1170,6 +1170,16 @@ html:has(.dialog[open]) {
 
 /* Login, connecting an app */
 
+.mini-shelf {
+  display: block;
+  width: 9.5rem;
+  margin-top: 1.25rem;
+}
+
+.mini-shelf + .login {
+  margin-top: 1.5rem;
+}
+
 .login {
   margin-top: 2rem;
 }

@@ -95,6 +95,11 @@ use tabular figures.
   Each row of the log becomes a small stacked entry (title, author, then date,
   genre, and format), and an open book's pages stack.
 
+## Login
+
+"NextRead", a small drawn shelf with one book in each genre colour, then the
+login form. The shelf is only decoration (`app/login/MiniShelf.tsx`).
+
 ## Bars
 
 A bar's length is its share of the longest one, with the count at the end of
