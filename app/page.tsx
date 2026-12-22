@@ -1,8 +1,9 @@
 import { listApiTokens, requireUser } from "@/lib/auth";
 import { genreColors, NO_GENRE } from "@/lib/palette";
 import { allReads, countBy, usedGenres } from "@/lib/queries";
+import { Account } from "./Account";
+import { Apps } from "./Apps";
 import { ReadingLog } from "./ReadingLog";
-import { Settings } from "./Settings";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export default async function Home() {
       genres={usedGenres()}
       byGenre={countBy(entries, (e) => e.genre ?? NO_GENRE)}
       byFormat={countBy(entries, (e) => e.format)}
-      settings={<Settings user={user} apps={listApiTokens(user.id)} />}
+      apps={<Apps apps={listApiTokens(user.id)} />}
+      account={<Account user={user} />}
     />
   );
 }

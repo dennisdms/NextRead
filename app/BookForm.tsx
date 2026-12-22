@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
+import { type ReactNode, useActionState, useId, useState, useTransition } from "react";
 import { FORMATS } from "@/db/schema";
 import type { Match } from "@/lib/openlibrary";
 import { type BookFormState, type FormValues, lookUpBooks, lookUpDescription } from "./actions";
@@ -12,15 +12,13 @@ type Props = {
   /** Where the book's stored cover is served, if it has one. */
   coverUrl?: string;
   submitLabel: string;
-  /** Search Open Library as soon as the form opens. */
-  lookUpNow?: boolean;
   /** Called with what was saved, once it has been. */
   onSaved: (saved: NonNullable<BookFormState["saved"]>) => void;
 };
 
 const EMPTY: FormValues = { date: "", title: "", author: "", genre: "", format: "Book" };
 
-export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabel, lookUpNow, onSaved }: Props) {
+export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabel, onSaved }: Props) {
   const [state, formAction, pending] = useActionState(
     async (prev: BookFormState, formData: FormData) => {
       const next = await action(prev, formData);
@@ -43,12 +41,7 @@ export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabe
           ))}
         </ul>
       )}
-      <Fields
-        initial={values}
-        genres={genres}
-        coverUrl={coverUrl}
-        lookUpNow={lookUpNow && !state.values}
-      />
+      <Fields initial={values} genres={genres} coverUrl={coverUrl} />
       <button type="submit" className="button" disabled={pending}>
         {submitLabel}
       </button>
@@ -85,12 +78,10 @@ function Fields({
   initial,
   genres,
   coverUrl,
-  lookUpNow,
 }: {
   initial: FormValues;
   genres: string[];
   coverUrl?: string;
-  lookUpNow?: boolean;
 }) {
   const genreId = useId();
   const [v, setV] = useState<Values>({
@@ -129,13 +120,6 @@ function Fields({
         if (res.matches.length === 0) setLookupError("Open Library has no match. Fill in the details yourself.");
       }
     });
-
-  const looked = useRef(false);
-  useEffect(() => {
-    if (!lookUpNow || looked.current) return;
-    looked.current = true;
-    lookUp();
-  });
 
   const pick = (m: Match) =>
     startLooking(async () => {

@@ -1,13 +1,14 @@
 "use client";
 
-import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useState } from "react";
 import type { LogEntry, Tally } from "@/lib/queries";
 import { formatDate, NEUTRAL_HUE, NO_GENRE, today } from "@/lib/palette";
 import { addBook, type BookFormState, type FormValues } from "./actions";
 import { BookForm } from "./BookForm";
 import { Dialog } from "./Dialog";
+import { AccountIcon, AddIcon, ImportIcon, McpIcon } from "./Icons";
+import { ImportForm } from "./ImportForm";
 import { OpenBook } from "./OpenBook";
-import { QuickAdd } from "./QuickAdd";
 import { Shelf } from "./Shelf";
 
 type Props = {
@@ -17,24 +18,19 @@ type Props = {
   genres: string[];
   byGenre: Tally[];
   byFormat: Tally[];
-  /** What the "Import, apps and account" popup holds. */
-  settings: ReactNode;
+  /** What the connected apps and account popups hold. */
+  apps: ReactNode;
+  account: ReactNode;
 };
 
-type Popup = { kind: "add"; initial: FormValues; lookUpNow: boolean } | { kind: "settings" };
+type Popup = { kind: "add"; initial: FormValues } | { kind: "import" | "apps" | "account" };
 
-const blank = (date: string): FormValues => ({ date, title: "", author: "", genre: "", format: "Book" });
-
-export function ReadingLog({ entries, colors, genres, byGenre, byFormat, settings }: Props) {
+export function ReadingLog({ entries, colors, genres, byGenre, byFormat, apps, account }: Props) {
   const [openId, setOpenId] = useState<number | null>(null);
   const [popup, setPopup] = useState<Popup | null>(null);
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<string | null>(null);
-  const [draft, setDraft] = useState(() => blank(""));
   const [added, setAdded] = useState<BookFormState["saved"]>();
-
-  // The server may be in another time zone, so today is only known here.
-  useEffect(() => setDraft((d) => (d.date ? d : { ...d, date: today() })), []);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -56,14 +52,18 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
     if (!found.has(id)) showAll();
     setOpenId(id === openId ? null : id);
   };
-  const add = (initial: FormValues, lookUpNow = false) => setPopup({ kind: "add", initial, lookUpNow });
-  // The full form shows the book it made. The quick one stays put, ready for the next.
-  const onAdded = (saved: NonNullable<BookFormState["saved"]>, open: boolean) => {
+  const add = (book?: Partial<FormValues>) =>
+    setPopup({
+      kind: "add",
+      initial: { date: today(), title: "", author: "", genre: "", format: "Book", ...book },
+    });
+  const close = () => setPopup(null);
+  // Shows the book that was made, in its place in the log.
+  const onAdded = (saved: NonNullable<BookFormState["saved"]>) => {
     setAdded(saved);
-    setDraft(blank(today()));
-    setPopup(null);
+    close();
     showAll();
-    setOpenId(open ? saved.readId : null);
+    setOpenId(saved.readId);
   };
 
   const at = shown.findIndex((e) => e.id === openId);
@@ -78,7 +78,7 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
         addedId={added?.readId}
         found={found}
         onOpen={toggle}
-        onAdd={() => add(draft)}
+        onAdd={() => add()}
       />
 
       <main className="desk">
@@ -92,9 +92,20 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="text-button" onClick={() => setPopup({ kind: "settings" })}>
-            Import, apps and account
-          </button>
+          <div className="tools">
+            <Tool name="Add a book" primary onClick={() => add()}>
+              <AddIcon />
+            </Tool>
+            <Tool name="Import a CSV" onClick={() => setPopup({ kind: "import" })}>
+              <ImportIcon />
+            </Tool>
+            <Tool name="Connected apps" onClick={() => setPopup({ kind: "apps" })}>
+              <McpIcon />
+            </Tool>
+            <Tool name="Account" onClick={() => setPopup({ kind: "account" })}>
+              <AccountIcon />
+            </Tool>
+          </div>
         </header>
 
         <aside className="tallies" aria-label="Reads by genre and format">
@@ -127,15 +138,10 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
         </aside>
 
         <div className="log">
-          <QuickAdd
-            values={draft}
-            onChange={setDraft}
-            genres={genres}
-            // Not once that read has been deleted again.
-            notice={entries.some((e) => e.id === added?.readId) ? added?.notice : undefined}
-            onSaved={(saved) => onAdded(saved, false)}
-            onLookUp={() => add(draft, Boolean(draft.title.trim()))}
-          />
+          {/* The book opening in the log says it on screen. */}
+          <p role="status" className="visually-hidden">
+            {added?.notice}
+          </p>
 
           {entries.length === 0 && <p className="hint">No books yet. Add one, or import a CSV.</p>}
           {entries.length > 0 && shown.length === 0 && (
@@ -204,7 +210,6 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
                               genres={genres}
                               onReadAgain={() =>
                                 add({
-                                  date: today(),
                                   title: e.title,
                                   author: e.author ?? "",
                                   genre: e.genre ?? "",
@@ -228,23 +233,57 @@ export function ReadingLog({ entries, colors, genres, byGenre, byFormat, setting
       </main>
 
       {popup?.kind === "add" && (
-        <Dialog title="Add a book" onClose={() => setPopup(null)}>
+        <Dialog title="Add a book" onClose={close}>
           <BookForm
             action={addBook}
             genres={genres}
             initial={popup.initial}
-            lookUpNow={popup.lookUpNow}
             submitLabel="Add book"
-            onSaved={(saved) => onAdded(saved, true)}
+            onSaved={onAdded}
           />
         </Dialog>
       )}
-      {popup?.kind === "settings" && (
-        <Dialog title="Import, apps and account" onClose={() => setPopup(null)}>
-          {settings}
+      {popup?.kind === "import" && (
+        <Dialog title="Import a CSV" onClose={close}>
+          <ImportForm />
+        </Dialog>
+      )}
+      {popup?.kind === "apps" && (
+        <Dialog title="Connected apps" onClose={close}>
+          {apps}
+        </Dialog>
+      )}
+      {popup?.kind === "account" && (
+        <Dialog title="Account" onClose={close}>
+          {account}
         </Dialog>
       )}
     </>
+  );
+}
+
+/** A button that is only an icon; its name shows on hover and is read out. */
+function Tool({
+  name,
+  primary,
+  onClick,
+  children,
+}: {
+  name: string;
+  primary?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={primary ? "button tool" : "button quiet tool"}
+      aria-label={name}
+      title={name}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 

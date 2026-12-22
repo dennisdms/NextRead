@@ -72,7 +72,7 @@ tables.
 
 ## Importing a CSV
 
-Open **Import, apps and account** and choose a file. It needs a header row with
+Open **Import a CSV** (the arrow into a tray) and choose a file. It needs a header row with
 the columns `Date, Title, Author, Genre, Format`:
 
 ```csv
@@ -122,7 +122,7 @@ keeps the token it's given; do this once per machine.
 This is OAuth as the MCP spec lays it out (`lib/oauth.ts`): clients register
 themselves, and only clients running on your own machine can be connected
 (their redirect address must be `localhost`). Tokens don't expire. See and
-disconnect clients under **Import, apps and account**.
+disconnect clients under **Connected apps** (the MCP logo).
 
 Behind a proxy, set `PUBLIC_URL` (e.g. `https://reading.example.com`) so the
 OAuth metadata gives the address clients reach the app at.

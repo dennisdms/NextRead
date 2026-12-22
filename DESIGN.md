@@ -25,7 +25,7 @@ Two rules follow from that:
 | Name | Value | Used for |
 |---|---|---|
 | Paper | `#EEF1EA` | Page background |
-| Raised paper | `#F9FAF6` | The add form, an open book's pages, popups |
+| Raised paper | `#F9FAF6` | An open book's pages, popups, the login panel |
 | Shaded paper | `#DDE3D8` | The log row of the open book |
 | Ink | `#1E2340` | Text, the shelf board, an open book's cover, buttons, the format bars |
 | Soft ink | `#565B76` | Dates, hints, column headings |
@@ -74,18 +74,20 @@ use tabular figures.
   under it. It scrolls sideways and starts at the newest books, so it never
   grows down and pushes the log away. Each year's number stands before its
   books. The dashed gap at the end is where the next read goes, and opens the
-  full add form.
+  add form.
 - **Log.** Under the shelf, newest first, grouped by year, and on screen as
-  soon as the page loads. The add form is at its top, with only what a read
-  needs; "Look up" carries it over to the full form in a popup.
+  soon as the page loads.
 - **Open book.** Two pages in an ink cover, directly under its row: what the
   book is on the left, when you read it on the right. Editing replaces the
   pages with the form. One book is open at a time, and nothing is open when the
   page loads.
-- **Side column.** Wordmark, find box, then a bar per genre and per format.
+- **Side column.** Wordmark, find box, a row of icon buttons, then a bar per genre and per format.
   Finding or picking a genre narrows the log and fades the other spines rather
   than removing them, so the shelf keeps its shape.
-- **Popups.** The full add form, and "Import, apps and account".
+- **Popups.** One per icon button: add a book, import a CSV, connected apps (the
+  MCP logo), and account. Adding is the filled button; the rest are outlined.
+  The buttons carry no words, so each has a tooltip and a name for screen
+  readers. Icons are drawn in `app/Icons.tsx`, in the button's text colour.
 - Narrow screens: one column, with the genre and format bars under the log.
   Each row of the log becomes a small stacked entry (title, author, then date,
   genre, and format), and an open book's pages stack.
