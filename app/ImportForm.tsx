@@ -9,15 +9,19 @@ export function ImportForm() {
   });
 
   return (
-    <form action={formAction}>
-      <p>Columns: Date, Title, Author, Genre, Format. Dates as M/D/YYYY.</p>
-      <input type="file" name="file" accept=".csv,text/csv" required />{" "}
-      <button type="submit" disabled={pending}>
+    <form action={formAction} className="import-form">
+      <p className="hint">Columns: Date, Title, Author, Genre, Format. Dates as M/D/YYYY.</p>
+      <input type="file" name="file" accept=".csv,text/csv" required aria-label="CSV file" />
+      <button type="submit" className="button quiet" disabled={pending}>
         Import
       </button>
-      {state.status === "error" && <p role="alert">{state.error}</p>}
+      {state.status === "error" && (
+        <p role="alert" className="message error">
+          {state.error}
+        </p>
+      )}
       {state.status === "done" && (
-        <div role="status">
+        <div role="status" className="message">
           <p>
             Added {state.added} book{state.added === 1 ? "" : "s"}.
             {state.skipped.length > 0 &&

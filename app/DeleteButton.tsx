@@ -10,7 +10,9 @@ export function DeleteButton({ id, title }: { id: number; title: string }) {
         if (!confirm(`Delete "${title}"?`)) e.preventDefault();
       }}
     >
-      <button type="submit">Delete</button>
+      <button type="submit" className="link-button">
+        Delete
+      </button>
     </form>
   );
 }

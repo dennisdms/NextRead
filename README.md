@@ -66,6 +66,11 @@ Rows with a missing or invalid date, a missing title, or an unknown format are
 skipped, and the page lists each skipped line and why it was skipped. Importing
 the same file twice adds the rows twice.
 
+## Design
+
+The visual direction, and the reasoning behind it, is in [DESIGN.md](DESIGN.md).
+Read it before restyling a screen or adding one.
+
 ## Changing the schema
 
 Edit `db/schema.ts`, then:

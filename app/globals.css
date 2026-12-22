@@ -1,0 +1,661 @@
+/* The visual direction and the reasoning behind it are in DESIGN.md. */
+
+:root {
+  --paper: #eef1ea;
+  --paper-raised: #f9faf6;
+  --ink: #1e2340;
+  --ink-soft: #565b76;
+  --rule: rgb(30 35 64 / 0.16);
+  --rule-strong: rgb(30 35 64 / 0.42);
+  --error: #9c1f2e;
+
+  --reading: var(--font-reading), "Iowan Old Style", Georgia, serif;
+  --label: var(--font-label), "Arial Narrow", "Helvetica Neue", sans-serif;
+
+  --shelf-height: 132px;
+  --board: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--reading);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Page frame */
+
+.page {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.page.narrow {
+  max-width: 34rem;
+}
+
+.masthead h1,
+.wordmark {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+h2 {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+}
+
+.count {
+  font-family: var(--label);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  margin-left: 0.35em;
+}
+
+.empty,
+.hint {
+  color: var(--ink-soft);
+}
+
+/* Shelf: one spine per finished book */
+
+.shelf-block {
+  margin-top: 1.75rem;
+}
+
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 2px;
+  row-gap: 1.25rem;
+  min-height: calc(var(--shelf-height) + var(--board));
+  padding-bottom: var(--board);
+  /* A board under every row of spines, however many rows the log wraps to. */
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--shelf-height),
+    var(--ink) var(--shelf-height),
+    var(--ink) calc(var(--shelf-height) + var(--board)),
+    transparent calc(var(--shelf-height) + var(--board)),
+    transparent calc(var(--shelf-height) + 1.25rem)
+  );
+}
+
+.spine {
+  display: flex;
+  align-items: flex-end;
+  width: var(--spine-width);
+  height: var(--shelf-height);
+}
+
+.spine::before {
+  content: "";
+  width: 100%;
+  height: var(--spine-height);
+  background-color: var(--spine-color);
+  border-radius: 2px 2px 0 0;
+}
+
+.spine.striped::before,
+.swatch.striped {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(238 241 234 / 0.5) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spine::before {
+    animation: shelve 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 16ms);
+  }
+
+  @keyframes shelve {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  gap: 2.75rem;
+  margin-top: 2.75rem;
+}
+
+/* Grid children default to min-width: auto, which would let a long title
+   push the page wider than a phone screen. */
+.layout > * {
+  min-width: 0;
+}
+
+.charts {
+  display: grid;
+  gap: 2.75rem;
+}
+
+@media (min-width: 44rem) {
+  .charts {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  .page {
+    padding: 3rem 2rem 5rem;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      "charts add"
+      "log    add"
+      "log    import";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .charts {
+    grid-area: charts;
+  }
+
+  .add {
+    grid-area: add;
+  }
+
+  .log {
+    grid-area: log;
+  }
+
+  .import {
+    grid-area: import;
+  }
+}
+
+/* Charts */
+
+.chart-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.chart-body .recharts-wrapper {
+  flex: none;
+}
+
+.chart-body .recharts-sector:focus,
+.chart-body .recharts-wrapper:focus,
+.chart-body svg:focus {
+  outline: none;
+}
+
+.legend {
+  flex: 1 1 11rem;
+  font-family: var(--label);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.4rem;
+  align-items: center;
+  column-gap: 0.55rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.legend li:last-child {
+  border-bottom: 0;
+}
+
+.legend-name {
+  overflow-wrap: anywhere;
+}
+
+.legend-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-percent {
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.95rem;
+  border-radius: 1.5px 1.5px 0 0;
+}
+
+.chart-tooltip {
+  padding: 0.4rem 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  font-family: var(--label);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chart-tooltip strong {
+  display: block;
+  font-weight: 600;
+}
+
+/* Reading log */
+
+.books {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--label);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.books th {
+  padding: 0 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.books td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+  overflow-wrap: break-word;
+}
+
+.books .col-genre,
+.books .col-format {
+  white-space: nowrap;
+}
+
+.books th:last-child,
+.books td:last-child {
+  padding-right: 0;
+}
+
+.books .col-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.books .col-title {
+  font-family: var(--reading);
+  font-size: 1.0625rem;
+  font-weight: 550;
+}
+
+.books .col-genre .swatch {
+  margin-right: 0.45rem;
+  vertical-align: -0.12em;
+}
+
+.books .col-actions {
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.9375rem;
+}
+
+.books .col-actions form {
+  display: inline;
+  margin-left: 0.85rem;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--error);
+}
+
+/* Below this width each book becomes a small stacked entry instead of a row. */
+@media (max-width: 47.99rem) {
+  :root {
+    --shelf-height: 100px;
+  }
+
+  .books .col-genre {
+    white-space: normal;
+  }
+
+  .books thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .books,
+  .books tbody {
+    display: block;
+  }
+
+  .books tbody {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .books tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title  actions"
+      "author author"
+      "meta   meta";
+    column-gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .books td {
+    padding: 0;
+    border: 0;
+  }
+
+  .books .col-title {
+    grid-area: title;
+  }
+
+  .books .col-author {
+    grid-area: author;
+  }
+
+  .books .col-author:empty,
+  .books .col-genre:empty {
+    display: none;
+  }
+
+  .books .col-actions {
+    grid-area: actions;
+  }
+
+  /* Date, genre and format share the last line. */
+  .books tr {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title  title  title  actions"
+      "author author author author"
+      "date   genre  format format";
+  }
+
+  .books .col-date {
+    grid-area: date;
+  }
+
+  .books .col-genre {
+    grid-area: genre;
+  }
+
+  .books .col-format {
+    grid-area: format;
+  }
+
+  .books .col-date,
+  .books .col-genre,
+  .books .col-format {
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
+  }
+
+  .books .col-genre,
+  .books .col-format {
+    padding-left: 0.9rem;
+  }
+}
+
+/* Forms */
+
+.panel {
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.book-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 0.75rem;
+}
+
+.book-form .field-title,
+.book-form .field-author,
+.book-form .field-genre,
+.book-form .message {
+  grid-column: 1 / -1;
+}
+
+.book-form .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  font-family: var(--label);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.field small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--ink-soft);
+  margin-left: 0.3em;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.6rem;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font-family: var(--reading);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+
+.button {
+  min-height: 2.6rem;
+  padding: 0.5rem 1.1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--label);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #2d3460;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button.quiet:hover {
+  background: rgb(30 35 64 / 0.08);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.import-form {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  font-family: var(--label);
+  font-size: 0.9375rem;
+}
+
+.import-form input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+  color: var(--ink-soft);
+}
+
+.import-form input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.message {
+  justify-self: stretch;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--ink);
+  background: rgb(30 35 64 / 0.06);
+  font-family: var(--label);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.message ul {
+  margin-top: 0.35rem;
+}
+
+.message li + li {
+  margin-top: 0.2rem;
+}
+
+.message.error {
+  border-left-color: var(--error);
+  background: rgb(156 31 46 / 0.07);
+  color: var(--error);
+}
+
+/* Edit screen */
+
+.back {
+  margin-top: 2rem;
+  font-family: var(--label);
+  font-size: 1rem;
+}
+
+.edit-title {
+  margin: 0.75rem 0 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.edit-title cite {
+  font-weight: 500;
+}

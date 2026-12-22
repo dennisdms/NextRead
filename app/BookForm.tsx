@@ -22,50 +22,48 @@ export function BookForm({ action, genres, initial = EMPTY, submitLabel }: Props
   const formKey = `${state.saved ?? 0}-${state.values ? JSON.stringify(state.values) : ""}`;
 
   return (
-    <form action={formAction} key={formKey}>
+    <form action={formAction} key={formKey} className="book-form">
       {state.errors.length > 0 && (
-        <ul role="alert">
+        <ul role="alert" className="message error">
           {state.errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       )}
-      <p>
-        <label>
-          Date finished <input type="date" name="date" required defaultValue={values.date} />
-        </label>
-      </p>
-      <p>
-        <label>
-          Title <input name="title" required defaultValue={values.title} />
-        </label>
-      </p>
-      <p>
-        <label>
-          Author <input name="author" defaultValue={values.author} />
-        </label>
-      </p>
-      <p>
-        <label>
-          Genre <input name="genre" list="genre-options" defaultValue={values.genre} />
-        </label>
+      <label className="field field-title">
+        <span>Title</span>
+        <input name="title" required defaultValue={values.title} />
+      </label>
+      <label className="field field-author">
+        <span>
+          Author <small>optional</small>
+        </span>
+        <input name="author" defaultValue={values.author} />
+      </label>
+      <label className="field field-date">
+        <span>Date finished</span>
+        <input type="date" name="date" required defaultValue={values.date} />
+      </label>
+      <label className="field field-format">
+        <span>Format</span>
+        <select name="format" defaultValue={values.format}>
+          {FORMATS.map((f) => (
+            <option key={f}>{f}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field field-genre">
+        <span>
+          Genre <small>pick one or type a new one</small>
+        </span>
+        <input name="genre" list="genre-options" defaultValue={values.genre} />
         <datalist id="genre-options">
           {genres.map((g) => (
             <option key={g} value={g} />
           ))}
         </datalist>
-      </p>
-      <p>
-        <label>
-          Format{" "}
-          <select name="format" defaultValue={values.format}>
-            {FORMATS.map((f) => (
-              <option key={f}>{f}</option>
-            ))}
-          </select>
-        </label>
-      </p>
-      <button type="submit" disabled={pending}>
+      </label>
+      <button type="submit" className="button" disabled={pending}>
         {submitLabel}
       </button>
     </form>

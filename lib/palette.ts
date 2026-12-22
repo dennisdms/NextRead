@@ -1,0 +1,43 @@
+import type { Book } from "@/db/schema";
+
+export const NO_GENRE = "(no genre)";
+
+// Book-cloth hues, in a fixed order checked for colour-blind separation between
+// neighbours on the paper background. See DESIGN.md before changing them.
+const GENRE_HUES = [
+  "#2B5FB3",
+  "#D9961A",
+  "#A3283F",
+  "#3FAE86",
+  "#5B3FA8",
+  "#E27A45",
+  "#08628C",
+  "#D46AA3",
+];
+
+/** For a missing genre, and for any genre past the eighth. */
+export const NEUTRAL_HUE = "#8A8F98";
+
+export const FORMAT_HUE = "#1E2340";
+
+/**
+ * Gives each genre a colour in the order genres were first entered (by id, not
+ * by date finished), so logging an older book later doesn't repaint the rest.
+ */
+export function genreColors(books: Pick<Book, "id" | "genre">[]): Map<string, string> {
+  const colors = new Map<string, string>([[NO_GENRE, NEUTRAL_HUE]]);
+  let next = 0;
+  for (const { genre } of [...books].sort((a, b) => a.id - b.id)) {
+    if (!genre || colors.has(genre)) continue;
+    colors.set(genre, GENRE_HUES[next++] ?? NEUTRAL_HUE);
+  }
+  return colors;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2024-03-31" to "31 Mar 2024", without going through a time zone. */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
