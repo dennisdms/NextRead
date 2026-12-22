@@ -12,8 +12,11 @@
   --reading: var(--font-reading), "Iowan Old Style", Georgia, serif;
   --label: var(--font-label), "Arial Narrow", "Helvetica Neue", sans-serif;
 
-  --shelf-height: 132px;
-  --board: 4px;
+  --paper-shade: #dde3d8;
+
+  /* The pinned shelf: room to lift a spine, the tallest spine, the board. */
+  --shelf-height: calc(14px + 172px + 4px);
+  --gutter: clamp(1rem, 3vw, 2.5rem);
 }
 
 *,
@@ -37,6 +40,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 ul {
   margin: 0;
@@ -74,14 +78,11 @@ a:hover {
 
 /* Page frame */
 
+/* The login and connect pages: one narrow column. */
 .page {
-  max-width: 76rem;
+  max-width: 34rem;
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
-}
-
-.page.narrow {
-  max-width: 34rem;
 }
 
 .masthead {
@@ -101,31 +102,11 @@ a:hover {
   color: var(--ink-soft);
 }
 
-.account button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  cursor: pointer;
-}
-
-.account a:hover,
-.account button:hover {
-  color: var(--ink);
-  text-decoration-thickness: 2px;
-}
-
-.masthead h1,
-.wordmark {
-  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+h1 {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3rem);
   font-weight: 650;
   line-height: 1;
   letter-spacing: -0.025em;
-  text-decoration: none;
 }
 
 h2 {
@@ -145,179 +126,148 @@ h2 {
   margin-left: 0.35em;
 }
 
-.empty,
 .hint {
   color: var(--ink-soft);
 }
 
-/* Shelf: one spine per finished book */
-
-.shelf-block {
-  margin-top: 1.75rem;
-}
+/* Shelf: one spine per read, on a board that scrolls sideways and stays pinned */
 
 .shelf {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0;
+  padding-top: 14px;
+  overflow: auto hidden;
+  background: var(--paper);
+  box-shadow: 0 10px 12px -12px rgb(30 35 64 / 0.4);
+}
+
+.shelf-board {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
-  column-gap: 2px;
-  row-gap: 1.25rem;
-  min-height: calc(var(--shelf-height) + var(--board));
-  padding-bottom: var(--board);
-  /* A board under every row of spines, however many rows the log wraps to. */
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent var(--shelf-height),
-    var(--ink) var(--shelf-height),
-    var(--ink) calc(var(--shelf-height) + var(--board)),
-    transparent calc(var(--shelf-height) + var(--board)),
-    transparent calc(var(--shelf-height) + 1.25rem)
-  );
+  gap: 2px;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--gutter);
+  border-bottom: 4px solid var(--ink);
+}
+
+.shelf-year {
+  flex: none;
+  padding: 0 8px 4px 14px;
+  /* Reads bottom to top, so it isn't taken for a title. */
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.shelf-year:first-child {
+  /* Turned round, so this is its left side. */
+  padding-right: 0;
 }
 
 .spine {
+  flex: none;
   display: flex;
-  align-items: flex-end;
-  width: var(--spine-width);
-  height: var(--shelf-height);
-}
-
-.spine-face {
-  display: flex;
+  align-items: center;
   justify-content: center;
-  width: 100%;
-  height: var(--spine-height);
   padding: 6px 0;
+  overflow: hidden;
   background-color: var(--spine-color);
+  border: 0;
   border-radius: 2px 2px 0 0;
+  cursor: pointer;
 }
 
-/* Reads top to bottom, like an English-language spine. */
+/* Reads top to bottom, like an English-language spine. Shelf.tsx sizes the
+   spine to fit it, so keep the font size and line height in step with it. */
 .spine-title {
+  max-height: 100%;
   writing-mode: vertical-rl;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--label);
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.02em;
+  line-height: 1.12;
   color: var(--spine-text);
   /* A halo in the spine colour keeps the title clear of audiobook stripes. */
   text-shadow:
     0 0 2px var(--spine-color),
-    0 0 2px var(--spine-color);
+    0 0 2px var(--spine-color),
+    0 0 4px var(--spine-color);
 }
 
-.spine.striped .spine-face,
-.swatch.striped {
+.spine.striped {
   background-image: repeating-linear-gradient(
     45deg,
-    rgb(238 241 234 / 0.5) 0 2px,
+    rgb(238 241 234 / 0.42) 0 2px,
     transparent 2px 6px
   );
 }
 
-/* Pulled up off the board while its card is open. Keep the lift in step with
-   LIFT in Shelf.tsx. */
-.spine {
+.spine.faded {
+  opacity: 0.16;
+}
+
+/* Pulled up off the board: under the pointer, and while its book is open. */
+.spine:hover,
+.spine:focus-visible,
+.spine[aria-expanded="true"] {
+  transform: translateY(-12px);
+}
+
+.spine[aria-expanded="true"] {
+  box-shadow: 0 12px 12px -6px rgb(30 35 64 / 0.5);
+}
+
+/* The gap where the next read goes. */
+.shelf-add {
+  flex: none;
+  width: 40px;
+  height: 132px;
+  margin: 0 0 0 8px;
+  border: 2px dashed rgb(30 35 64 / 0.5);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--label);
+  font-size: 1.5rem;
   cursor: pointer;
 }
 
-.spine.lifted .spine-face {
-  transform: translateY(-12px);
-  box-shadow: 0 10px 12px -6px rgb(30 35 64 / 0.45);
+.shelf-add:hover {
+  background: rgb(30 35 64 / 0.08);
 }
 
-/* The card that pops out of a lifted spine. */
-.shelf-block {
-  position: relative;
-}
+/* A pinned shelf would leave no room for the log on a phone held sideways. */
+@media (max-height: 34rem) {
+  :root {
+    --shelf-height: 0px;
+  }
 
-.book-card {
-  position: absolute;
-  z-index: 10;
-  width: max-content;
-  max-width: min(17rem, 100%);
-  padding: 0.7rem 0.85rem 0.75rem;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 4px;
-  box-shadow: 0 8px 20px -8px rgb(30 35 64 / 0.5);
-  font-family: var(--label);
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  transform-origin: var(--caret) bottom;
-}
-
-.book-card.below {
-  transform-origin: var(--caret) top;
-}
-
-/* The caret points back at the spine it came from. */
-.book-card::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--caret) - 6px);
-  top: 100%;
-  border: 6px solid transparent;
-  border-top-color: var(--ink);
-}
-
-.book-card.below::after {
-  top: auto;
-  bottom: 100%;
-  border-top-color: transparent;
-  border-bottom-color: var(--ink);
-}
-
-.book-card-title {
-  font-family: var(--reading);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-}
-
-.book-card-author {
-  margin-top: 0.1rem;
-}
-
-.book-card dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.2rem 0.75rem;
-  margin: 0.6rem 0 0;
-  padding-top: 0.55rem;
-  border-top: 1px solid rgb(238 241 234 / 0.2);
-}
-
-.book-card dt {
-  color: rgb(238 241 234 / 0.68);
-}
-
-.book-card dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.book-card-since {
-  color: rgb(238 241 234 / 0.68);
-}
-
-.book-card .swatch {
-  margin-right: 0.4rem;
-  vertical-align: -0.12em;
+  .shelf {
+    position: static;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .spine-face {
+  html,
+  .shelf {
+    scroll-behavior: smooth;
+  }
+
+  .spine {
     animation: shelve 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     animation-delay: calc(var(--i) * 16ms);
     transition:
       transform 0.18s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.18s,
       box-shadow 0.18s;
   }
 
@@ -327,134 +277,141 @@ h2 {
       transform: translateY(-14px);
     }
   }
-
-  /* Grows out of the spine, then glides from book to book. */
-  .book-card {
-    animation: pop-out 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition:
-      left 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
-      top 0.16s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  @keyframes pop-out {
-    from {
-      opacity: 0;
-      transform: scale(0.85);
-    }
-  }
 }
 
-/* Layout */
+/* The desk under the shelf: the wordmark, find box and tallies beside the log */
 
-.layout {
+.desk {
   display: grid;
-  gap: 2.75rem;
-  margin-top: 2.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 4rem;
 }
 
-/* Grid children default to min-width: auto, which would let a long title
-   push the page wider than a phone screen. */
-.layout > * {
-  min-width: 0;
-}
-
-.charts {
-  display: grid;
-  gap: 2.75rem;
-}
-
-@media (min-width: 44rem) {
-  .charts {
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-  }
-}
-
-@media (min-width: 62rem) {
-  .page {
-    padding: 3rem 2rem 5rem;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-areas:
-      "charts add"
-      "log    add"
-      "log    import";
-    grid-template-rows: auto auto 1fr;
-    column-gap: 3.5rem;
-    align-items: start;
-  }
-
-  .charts {
-    grid-area: charts;
-  }
-
-  .add {
-    grid-area: add;
-  }
-
-  .log {
-    grid-area: log;
-  }
-
-  .import {
-    grid-area: import;
-  }
-}
-
-/* Charts */
-
-.chart-body {
+.desk-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.5rem;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
 }
 
-.chart-body .recharts-wrapper {
-  flex: none;
+.desk-top .find {
+  order: 1;
 }
 
-.chart-body .recharts-sector:focus,
-.chart-body .recharts-wrapper:focus,
-.chart-body svg:focus {
-  outline: none;
-}
-
-.legend {
-  flex: 1 1 11rem;
-  font-family: var(--label);
+.find {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.65rem;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font-family: var(--reading);
   font-size: 1rem;
-  line-height: 1.3;
 }
 
-.legend li {
+.log {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto 3.4rem;
-  align-items: center;
-  column-gap: 0.55rem;
-  padding: 0.3rem 0;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-content: start;
 }
 
-.legend li:last-child {
-  border-bottom: 0;
+/* On a phone the tallies go under the log, which is what you came for. */
+.tallies {
+  order: 1;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
 }
 
-.legend-name {
+@media (min-width: 62rem) {
+  .desk {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.5rem clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .log {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .tallies {
+    order: 0;
+  }
+
+  .desk-top {
+    display: grid;
+    justify-content: stretch;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .desk-top .find {
+    order: 0;
+  }
+
+  .desk-top .text-button {
+    justify-self: start;
+  }
+}
+
+/* Tallies: a bar per genre, which also filters the log, and per format */
+
+.tallies h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.1875rem;
+}
+
+.tally {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  font-family: var(--label);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+button.tally {
+  cursor: pointer;
+}
+
+button.tally:hover {
+  background: rgb(30 35 64 / 0.08);
+}
+
+button.tally[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tally-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
   overflow-wrap: anywhere;
-}
-
-.legend-count {
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.legend-percent {
-  text-align: right;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
+.tally-bar {
+  height: 7px;
+  background-color: var(--ink);
+  border-radius: 1px;
+}
+
+.tally-bar.striped {
+  background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 6px);
 }
 
 .swatch {
@@ -462,91 +419,346 @@ h2 {
   flex: none;
   width: 0.5rem;
   height: 0.95rem;
+  margin-right: 0.45rem;
   border-radius: 1.5px 1.5px 0 0;
-}
-
-.chart-tooltip {
-  padding: 0.4rem 0.6rem;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 3px;
-  font-family: var(--label);
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.chart-tooltip strong {
-  display: block;
-  font-weight: 600;
+  vertical-align: -0.12em;
 }
 
 /* Reading log */
 
+.log-year {
+  margin-bottom: 0.25rem;
+  font-size: 1.625rem;
+}
+
 .books {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-family: var(--label);
   font-size: 1rem;
-  line-height: 1.35;
+  line-height: 1.4375rem;
 }
 
-.books th {
-  padding: 0 0.75rem 0.5rem 0;
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  text-align: left;
-  white-space: nowrap;
+.books col.date {
+  width: 7.5rem;
 }
 
-.books td {
+.books col.author {
+  width: 23%;
+}
+
+.books col.genre {
+  width: 18%;
+}
+
+.books col.format {
+  width: 5.5rem;
+}
+
+.book-row {
+  cursor: pointer;
+}
+
+.book-row:hover {
+  background: rgb(30 35 64 / 0.04);
+}
+
+.book-row.open {
+  background: var(--paper-shade);
+}
+
+.book-row td {
   padding: 0.6rem 0.75rem 0.6rem 0;
   border-bottom: 1px solid var(--rule);
-  vertical-align: baseline;
+  vertical-align: top;
   overflow-wrap: break-word;
 }
 
-.books .col-genre,
-.books .col-format {
-  white-space: nowrap;
-}
-
-.books th:last-child,
-.books td:last-child {
-  padding-right: 0;
-}
-
-.books .col-date {
+.book-row .col-date {
+  padding-left: 0.5rem;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
 
-.books .col-title {
+.col-title button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  vertical-align: top;
   font-family: var(--reading);
   font-size: 1.0625rem;
   font-weight: 550;
+  line-height: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.books .col-genre .swatch {
-  margin-right: 0.45rem;
-  vertical-align: -0.12em;
+.col-title button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
-.books .col-actions {
-  white-space: nowrap;
-  text-align: right;
-  font-size: 0.9375rem;
+/* Below this width each read becomes a small stacked entry instead of a row. */
+@media (max-width: 47.99rem) {
+  .books,
+  .books tbody,
+  .book-spread,
+  .book-spread td {
+    display: block;
+  }
+
+  .books {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  /* Date, genre and format share the last line. */
+  .book-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "title  title  title"
+      "author author author"
+      "date   genre  format";
+    column-gap: 0.9rem;
+    padding: 0.8rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .book-row td,
+  .book-row .col-date {
+    padding: 0;
+    border: 0;
+  }
+
+  .book-row td:empty {
+    display: none;
+  }
+
+  .book-row .col-title {
+    grid-area: title;
+  }
+
+  .book-row .col-author {
+    grid-area: author;
+  }
+
+  .book-row .col-date {
+    grid-area: date;
+  }
+
+  .book-row .col-genre {
+    grid-area: genre;
+  }
+
+  .book-row .col-format {
+    grid-area: format;
+  }
+
+  .book-row .col-date,
+  .book-row .col-genre,
+  .book-row .col-format {
+    margin-top: 0.3rem;
+    font-size: 0.9375rem;
+  }
 }
 
-.books .col-actions form {
-  display: inline;
-  margin-left: 0.85rem;
+/* A book opened in the log: two pages in an ink cover */
+
+.book-spread td {
+  padding: 0.25rem 0 1.25rem;
 }
 
-.link-button {
+.open-book {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 9px 11px 12px;
+  background: var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 20px 32px -22px rgb(30 35 64 / 0.7);
+  /* Clear of the pinned shelf, with the book's own row showing above it. */
+  scroll-margin: calc(var(--shelf-height) + 4.5rem) 0 1rem;
+}
+
+.book-page {
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2.4vw, 2rem);
+  background: var(--paper-raised);
+  font-family: var(--label);
+  font-size: 1.0625rem;
+}
+
+.book-page h3 {
+  font-family: var(--reading);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* The pages dip into the fold. */
+.book-page.left {
+  display: grid;
+  gap: 1.4rem;
+  align-content: start;
+  border-radius: 3px 0 0 3px;
+  box-shadow: inset -26px 0 26px -22px rgb(30 35 64 / 0.32);
+}
+
+.book-page.right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 26px 0 26px -22px rgb(30 35 64 / 0.32);
+}
+
+.book-page.editing {
+  border-radius: 3px;
+}
+
+.book-page.editing .book-form {
+  max-width: 44rem;
+}
+
+.book-about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.book-cover {
+  flex: none;
+  align-self: flex-start;
+  width: 132px;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 10px 18px -10px rgb(30 35 64 / 0.6);
+}
+
+/* Without a cover, one is made up from the genre's cloth. */
+.book-cover.drawn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 196px;
+  padding: 14px 8px 14px 18px;
+  font-size: 1rem;
+  background: var(--spine-color);
+  color: var(--spine-text);
+  box-shadow:
+    inset 7px 0 0 rgb(30 35 64 / 0.22),
+    0 10px 18px -10px rgb(30 35 64 / 0.6);
+  font-family: var(--reading);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.book-cover.drawn small {
+  font-family: var(--label);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.book-names {
+  flex: 1 1 11rem;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  line-height: 1.35;
+}
+
+.book-names h3 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the pages stack, with no fold between them. */
+@media (max-width: 47.99rem) {
+  .book-page.left,
+  .book-page.right {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .book-page.left {
+    padding-bottom: 0;
+  }
+
+  .book-about {
+    gap: 1rem;
+  }
+
+  .book-cover {
+    width: 96px;
+  }
+
+  .book-cover.drawn {
+    min-height: 144px;
+    padding: 10px 8px 10px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .book-names {
+    flex-basis: 9rem;
+  }
+
+  .book-names h3 {
+    font-size: 1.4375rem;
+  }
+}
+
+.book-description {
+  max-width: 36em;
+  max-height: 16em;
+  overflow-y: auto;
+  font-family: var(--reading);
+  white-space: pre-line;
+}
+
+.book-reads {
+  border-top: 1px solid var(--rule);
+}
+
+.book-reads li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.book-reads [aria-current] {
+  font-weight: 600;
+}
+
+.book-actions,
+.book-turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.book-turn {
+  margin-top: auto;
+}
+
+.book-turn > :last-child {
+  margin-left: auto;
+}
+
+.link-button,
+.text-button {
   padding: 0;
   border: 0;
   background: none;
@@ -558,106 +770,146 @@ h2 {
   cursor: pointer;
 }
 
-.link-button:hover {
+/* The same, standing on its own rather than in a line of text. */
+.text-button {
+  min-height: 2.6rem;
+  color: var(--ink);
+  font-family: var(--label);
+  font-size: 1.0625rem;
+}
+
+.link-button:hover,
+.text-button:hover {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.text-button.danger {
   color: var(--error);
 }
 
-/* Below this width each book becomes a small stacked entry instead of a row. */
-@media (max-width: 47.99rem) {
-  :root {
-    --shelf-height: 100px;
-  }
+.text-button:disabled {
+  color: var(--ink-soft);
+  text-decoration: none;
+  opacity: 0.6;
+  cursor: default;
+}
 
-  .books .col-genre {
-    white-space: normal;
-  }
+/* Popups */
 
-  .books thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+.dialog {
+  width: min(33rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px -20px rgb(30 35 64 / 0.7);
+}
 
-  .books,
-  .books tbody {
-    display: block;
-  }
+.dialog::backdrop {
+  background: rgb(30 35 64 / 0.45);
+}
 
-  .books tbody {
-    border-top: 1px solid var(--rule-strong);
-  }
+.dialog-body {
+  padding: 1.25rem 1.5rem 1.75rem;
+}
 
-  .books tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title  actions"
-      "author author"
-      "meta   meta";
-    column-gap: 1rem;
-    padding: 0.8rem 0;
-    border-bottom: 1px solid var(--rule);
-  }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
 
-  .books td {
-    padding: 0;
-    border: 0;
-  }
+.dialog-head h2 {
+  margin: 0;
+}
 
-  .books .col-title {
-    grid-area: title;
-  }
+html:has(.dialog[open]) {
+  overflow: hidden;
+}
 
-  .books .col-author {
-    grid-area: author;
-  }
+.settings {
+  display: grid;
+  gap: 1.75rem;
+  font-family: var(--label);
+}
 
-  .books .col-author:empty,
-  .books .col-genre:empty {
-    display: none;
-  }
+.settings h3 {
+  margin-bottom: 0.35rem;
+  font-family: var(--reading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
 
-  .books .col-actions {
-    grid-area: actions;
-  }
+.settings .account {
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
 
-  /* Date, genre and format share the last line. */
-  .books tr {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title  title  title  actions"
-      "author author author author"
-      "date   genre  format format";
-  }
+.apps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.85rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--rule);
+}
 
-  .books .col-date {
-    grid-area: date;
-  }
+.app-name {
+  font-family: var(--reading);
+  font-weight: 600;
+}
 
-  .books .col-genre {
-    grid-area: genre;
-  }
-
-  .books .col-format {
-    grid-area: format;
-  }
-
-  .books .col-date,
-  .books .col-genre,
-  .books .col-format {
-    margin-top: 0.3rem;
-    font-size: 0.9375rem;
-  }
-
-  .books .col-genre,
-  .books .col-format {
-    padding-left: 0.9rem;
-  }
+.app-meta {
+  flex: 1;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
 }
 
 /* Forms */
+
+.quick-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.quick-title {
+  flex: 3 1 9rem;
+}
+
+.quick-author {
+  flex: 2 1 7.2rem;
+}
+
+.quick-genre {
+  flex: 1 1 7rem;
+}
+
+.quick-date {
+  flex: 1 1 8.8rem;
+}
+
+.quick-format {
+  flex: 1 1 7rem;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.quick-add .message {
+  flex: 1 0 100%;
+}
 
 .panel {
   padding: 1.25rem 1.25rem 1.5rem;
@@ -707,6 +959,7 @@ h2 {
 .field select,
 .field textarea {
   width: 100%;
+  margin: 0;
   min-width: 0;
   min-height: 2.6rem;
   padding: 0.45rem 0.6rem;
@@ -717,6 +970,11 @@ h2 {
   font-family: var(--reading);
   font-size: 1rem;
   line-height: 1.3;
+}
+
+.field input,
+.field select {
+  height: 2.6rem;
 }
 
 .field textarea {
@@ -852,11 +1110,6 @@ h2 {
   border-radius: 2px;
 }
 
-.suggestion .link-button:hover,
-.cover-actions .link-button:hover {
-  color: var(--ink);
-}
-
 .subjects {
   display: flex;
   flex-wrap: wrap;
@@ -971,26 +1224,6 @@ h2 {
   color: var(--error);
 }
 
-/* Edit screen */
-
-.back {
-  margin-top: 2rem;
-  font-family: var(--label);
-  font-size: 1rem;
-}
-
-.edit-title {
-  margin: 0.75rem 0 1.5rem;
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.edit-title cite {
-  font-weight: 500;
-}
-
 /* Login, connecting an app */
 
 .login {
@@ -1014,71 +1247,4 @@ h2 {
 .consent-actions {
   display: flex;
   gap: 0.75rem;
-}
-
-.apps {
-  position: relative;
-}
-
-.apps summary {
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  list-style: none;
-}
-
-.apps summary::-webkit-details-marker {
-  display: none;
-}
-
-.apps summary:hover {
-  color: var(--ink);
-  text-decoration-thickness: 2px;
-}
-
-.apps-menu {
-  position: absolute;
-  right: 0;
-  z-index: 10;
-  width: min(24rem, calc(100vw - 2rem));
-  margin-top: 0.5rem;
-  padding: 0.25rem 1rem;
-  border: 1px solid var(--rule);
-  background: var(--paper-raised);
-  color: var(--ink);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
-}
-
-.apps-menu li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.85rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.apps-menu li:last-child {
-  border-bottom: 0;
-}
-
-.apps-menu .empty {
-  margin: 0.6rem 0;
-}
-
-.app-name {
-  font-family: var(--reading);
-  font-weight: 600;
-}
-
-.app-meta {
-  flex: 1;
-  font-size: 0.9375rem;
-  color: var(--ink-soft);
-}
-
-.apps-menu form {
-  font-family: var(--label);
-  font-size: 0.9375rem;
 }

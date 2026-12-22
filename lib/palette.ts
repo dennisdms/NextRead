@@ -16,8 +16,6 @@ const GENRE_HUES = [
 /** For a missing genre, and for any genre past the eighth. */
 export const NEUTRAL_HUE = "#8A8F98";
 
-export const FORMAT_HUE = "#1E2340";
-
 /**
  * Gives each genre a colour in the order genres were first entered (by book id,
  * not by date finished), so logging an older book later doesn't repaint the rest.
@@ -54,7 +52,7 @@ export function textOn(hue: string): string {
   return contrast(hue, INK) >= contrast(hue, PAPER) ? INK : PAPER;
 }
 
-const MONTHS =["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "2024-03-31" to "31 Mar 2024", without going through a time zone. */
 export function formatDate(iso: string): string {
@@ -73,4 +71,10 @@ export function sinceDate(iso: string, now = new Date()): string {
   if (days < 60) return relative.format(-Math.round(days / 7), "week");
   if (days < 730) return relative.format(-Math.floor(days / 30.44), "month");
   return relative.format(-Math.floor(days / 365.25), "year");
+}
+
+/** Today as an ISO date, where the reader is. */
+export function today(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }

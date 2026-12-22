@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useId, useState, useTransition } from "react";
+import { type ReactNode, useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { FORMATS } from "@/db/schema";
 import type { Match } from "@/lib/openlibrary";
 import { type BookFormState, type FormValues, lookUpBooks, lookUpDescription } from "./actions";
@@ -12,16 +12,27 @@ type Props = {
   /** Where the book's stored cover is served, if it has one. */
   coverUrl?: string;
   submitLabel: string;
+  /** Search Open Library as soon as the form opens. */
+  lookUpNow?: boolean;
+  /** Called with what was saved, once it has been. */
+  onSaved: (saved: NonNullable<BookFormState["saved"]>) => void;
 };
 
 const EMPTY: FormValues = { date: "", title: "", author: "", genre: "", format: "Book" };
 
-export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabel }: Props) {
-  const [state, formAction, pending] = useActionState(action, { errors: [] });
+export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabel, lookUpNow, onSaved }: Props) {
+  const [state, formAction, pending] = useActionState(
+    async (prev: BookFormState, formData: FormData) => {
+      const next = await action(prev, formData);
+      if (next.saved) onSaved(next.saved);
+      return next;
+    },
+    { errors: [] },
+  );
   // React resets the form after each submit; refill it from the submitted
   // values when there were errors, otherwise from the initial values.
   const values = state.values ?? initial;
-  const formKey = `${state.saved ?? 0}-${state.values ? JSON.stringify(state.values) : ""}`;
+  const formKey = state.values ? JSON.stringify(state.values) : "";
 
   return (
     <form action={formAction} key={formKey} className="book-form">
@@ -32,12 +43,12 @@ export function BookForm({ action, genres, initial = EMPTY, coverUrl, submitLabe
           ))}
         </ul>
       )}
-      {state.notice && (
-        <p role="status" className="message">
-          {state.notice}
-        </p>
-      )}
-      <Fields initial={values} genres={genres} coverUrl={coverUrl} />
+      <Fields
+        initial={values}
+        genres={genres}
+        coverUrl={coverUrl}
+        lookUpNow={lookUpNow && !state.values}
+      />
       <button type="submit" className="button" disabled={pending}>
         {submitLabel}
       </button>
@@ -74,11 +85,14 @@ function Fields({
   initial,
   genres,
   coverUrl,
+  lookUpNow,
 }: {
   initial: FormValues;
   genres: string[];
   coverUrl?: string;
+  lookUpNow?: boolean;
 }) {
+  const genreId = useId();
   const [v, setV] = useState<Values>({
     isbn: "",
     pageCount: "",
@@ -115,6 +129,13 @@ function Fields({
         if (res.matches.length === 0) setLookupError("Open Library has no match. Fill in the details yourself.");
       }
     });
+
+  const looked = useRef(false);
+  useEffect(() => {
+    if (!lookUpNow || looked.current) return;
+    looked.current = true;
+    lookUp();
+  });
 
   const pick = (m: Match) =>
     startLooking(async () => {
@@ -234,11 +255,11 @@ function Fields({
         </select>
       </label>
       <div className="field field-genre">
-        <label htmlFor="genre-input">
+        <label htmlFor={genreId}>
           Genre <small>pick one or type a new one</small>
         </label>
-        <input id="genre-input" name="genre" list="genre-options" value={v.genre} onChange={set("genre")} />
-        <datalist id="genre-options">
+        <input id={genreId} name="genre" list={`${genreId}-options`} value={v.genre} onChange={set("genre")} />
+        <datalist id={`${genreId}-options`}>
           {genres.map((g) => (
             <option key={g} value={g} />
           ))}

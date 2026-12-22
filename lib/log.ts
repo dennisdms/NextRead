@@ -58,7 +58,7 @@ export function logRead(
   book: BookFields,
   read: ReadFields,
   cover: CoverChange = { kind: "keep" },
-): { bookId: number; title: string; reread: boolean } {
+): { readId: number; bookId: number; title: string; reread: boolean } {
   const existing = findBook(tx, book.title, book.author);
   let bookId: number;
   if (existing) {
@@ -68,8 +68,8 @@ export function logRead(
     bookId = tx.insert(books).values(book).returning({ id: books.id }).get().id;
   }
   applyCover(tx, bookId, cover, existing !== undefined);
-  tx.insert(reads).values({ ...read, bookId }).run();
-  return { bookId, title: existing?.title ?? book.title, reread: existing !== undefined };
+  const { id: readId } = tx.insert(reads).values({ ...read, bookId }).returning({ id: reads.id }).get();
+  return { readId, bookId, title: existing?.title ?? book.title, reread: existing !== undefined };
 }
 
 /**

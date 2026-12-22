@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#EEF1EA" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${literata.variable} ${barlow.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${literata.variable} ${barlow.variable}`}>
       <body>{children}</body>
     </html>
   );

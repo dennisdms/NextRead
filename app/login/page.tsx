@@ -8,7 +8,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const next = safeNext((await searchParams).next);
   if (await currentUser()) redirect(next);
   return (
-    <main className="page narrow">
+    <main className="page">
       <header className="masthead">
         <h1>NextRead</h1>
       </header>

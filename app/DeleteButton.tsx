@@ -7,10 +7,10 @@ export function DeleteButton({ id, title }: { id: number; title: string }) {
     <form
       action={deleteBookRead.bind(null, id)}
       onSubmit={(e) => {
-        if (!confirm(`Delete "${title}"?`)) e.preventDefault();
+        if (!confirm(`Delete this read of "${title}"?`)) e.preventDefault();
       }}
     >
-      <button type="submit" className="link-button">
+      <button type="submit" className="text-button danger">
         Delete
       </button>
     </form>

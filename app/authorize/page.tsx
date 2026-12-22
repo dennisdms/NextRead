@@ -27,7 +27,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
       : null;
 
   return (
-    <main className="page narrow">
+    <main className="page">
       <header className="masthead">
         <h1>NextRead</h1>
         <Account user={user} />
@@ -45,7 +45,7 @@ export default async function Authorize({ searchParams }: { searchParams: Promis
             <h2>Connect {client.name}?</h2>
             <p className="consent">
               <strong>{client.name}</strong> will be able to read and change your reading log until you
-              disconnect it under Apps on the main page.
+              disconnect it under “Import, apps and account” on the main page.
             </p>
             <form method="post" action="/authorize/decision" className="consent-actions">
               <input type="hidden" name="client_id" value={client.clientId} />

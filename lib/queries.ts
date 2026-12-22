@@ -1,47 +1,36 @@
 import { and, asc, count, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { books, covers, reads } from "@/db/schema";
-import type { Slice } from "@/app/Charts";
 
-/** A read with its book's details: one row of the reading log. */
-export type LogEntry = Awaited<ReturnType<typeof allReads>>[number];
+/** A read with its book's details: one row of the reading log, one spine on the shelf. */
+export type LogEntry = ReturnType<typeof allReads>[number];
 
-const entryColumns = {
-  id: reads.id,
-  bookId: reads.bookId,
-  dateFinished: reads.dateFinished,
-  format: reads.format,
-  title: books.title,
-  author: books.author,
-  genre: books.genre,
-};
+export type Tally = { name: string; value: number };
 
+/** Every read, oldest first. */
 export function allReads() {
   return db
-    .select(entryColumns)
-    .from(reads)
-    .innerJoin(books, eq(reads.bookId, books.id))
-    .orderBy(asc(reads.dateFinished), asc(reads.id))
-    .all();
-}
-
-/** A read with everything the edit form shows about its book. */
-export function readById(id: number) {
-  return db
     .select({
-      ...entryColumns,
+      id: reads.id,
+      bookId: reads.bookId,
+      dateFinished: reads.dateFinished,
+      format: reads.format,
+      title: books.title,
+      author: books.author,
+      genre: books.genre,
       isbn: books.isbn,
       pageCount: books.pageCount,
       publishedYear: books.publishedYear,
       description: books.description,
       openLibraryKey: books.openLibraryKey,
-      hasCover: sql<number>`${covers.bookId} IS NOT NULL`,
+      // Null without a cover. It also tells a replaced cover from the old one.
+      coverSize: sql<number | null>`length(${covers.bytes})`,
     })
     .from(reads)
     .innerJoin(books, eq(reads.bookId, books.id))
     .leftJoin(covers, eq(covers.bookId, books.id))
-    .where(eq(reads.id, id))
-    .get();
+    .orderBy(asc(reads.dateFinished), asc(reads.id))
+    .all();
 }
 
 export function usedGenres(): string[] {
@@ -54,7 +43,7 @@ export function usedGenres(): string[] {
     .map((r) => r.genre!);
 }
 
-export function countBy<T>(items: T[], key: (item: T) => string): Slice[] {
+export function countBy<T>(items: T[], key: (item: T) => string): Tally[] {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(key(item), (counts.get(key(item)) ?? 0) + 1);
   return [...counts].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);

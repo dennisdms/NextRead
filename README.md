@@ -4,7 +4,7 @@ A reading log: record the books you finish, import them from a CSV, and see
 them broken down by genre and format. Look a book up on Open Library to fill
 in its author, ISBN, page count, year, description and cover.
 
-Built with Next.js, SQLite (via Drizzle), and Recharts.
+Built with Next.js and SQLite (via Drizzle).
 
 ## Requirements
 
@@ -72,7 +72,8 @@ tables.
 
 ## Importing a CSV
 
-The file needs a header row with the columns `Date, Title, Author, Genre, Format`:
+Open **Import, apps and account** and choose a file. It needs a header row with
+the columns `Date, Title, Author, Genre, Format`:
 
 ```csv
 Date,Title,Author,Genre,Format
@@ -85,7 +86,7 @@ Date,Title,Author,Genre,Format
 - `Author` and `Genre` may be blank.
 
 Rows with a missing or invalid date, a missing title, or an unknown format are
-skipped, and the page lists each skipped line and why it was skipped. Importing
+skipped, and the import lists each skipped line and why it was skipped. Importing
 the same file twice adds the rows twice.
 
 Each row is one read. A row with the same title and author as a book already
@@ -121,7 +122,7 @@ keeps the token it's given; do this once per machine.
 This is OAuth as the MCP spec lays it out (`lib/oauth.ts`): clients register
 themselves, and only clients running on your own machine can be connected
 (their redirect address must be `localhost`). Tokens don't expire. See and
-disconnect clients under **Apps**, beside your username.
+disconnect clients under **Import, apps and account**.
 
 Behind a proxy, set `PUBLIC_URL` (e.g. `https://reading.example.com`) so the
 OAuth metadata gives the address clients reach the app at.

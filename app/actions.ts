@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { logOut as endSession, requireUser, revokeApiToken, safeNext, logIn as startSession } from "@/lib/auth";
 import { type BookInput, validateBook } from "@/lib/books";
@@ -14,9 +14,8 @@ export type FormValues = BookInput & { cover?: string };
 export type BookFormState = {
   errors: string[];
   values?: FormValues;
-  saved?: number;
-  /** Said after a save, e.g. that it was logged as a reread. */
-  notice?: string;
+  /** The read just saved, and what to say about it. */
+  saved?: { readId: number; notice: string };
 };
 
 function readBookForm(formData: FormData): FormValues {
@@ -52,7 +51,7 @@ async function readCover(value: string): Promise<CoverChange | null> {
 
 const COVER_FAILED = "Couldn't download the cover from Open Library. Try again, or remove the cover.";
 
-export async function addBook(prev: BookFormState, formData: FormData): Promise<BookFormState> {
+export async function addBook(_prev: BookFormState, formData: FormData): Promise<BookFormState> {
   await requireUser();
   const values = readBookForm(formData);
   const result = validateBook(values);
@@ -60,12 +59,11 @@ export async function addBook(prev: BookFormState, formData: FormData): Promise<
   const cover = await readCover(values.cover ?? "");
   if (!cover) return { errors: [COVER_FAILED], values };
   const { book, read } = result;
-  const { reread, title } = db.transaction((tx) => logRead(tx, book, read, cover));
+  const { readId, reread, title } = db.transaction((tx) => logRead(tx, book, read, cover));
   revalidatePath("/");
   return {
     errors: [],
-    saved: (prev.saved ?? 0) + 1,
-    notice: reread ? `Logged another read of ${title}.` : undefined,
+    saved: { readId, notice: reread ? `Logged another read of ${title}.` : `${title} is in the log.` },
   };
 }
 
@@ -81,9 +79,11 @@ export async function updateBookRead(
   const cover = await readCover(values.cover ?? "");
   if (!cover) return { errors: [COVER_FAILED], values };
   const { book, read } = result;
-  if (!db.transaction((tx) => updateRead(tx, readId, book, read, cover))) notFound();
+  if (!db.transaction((tx) => updateRead(tx, readId, book, read, cover))) {
+    return { errors: ["This read is no longer in the log."], values };
+  }
   revalidatePath("/");
-  redirect("/");
+  return { errors: [], saved: { readId, notice: "Changes saved." } };
 }
 
 export async function deleteBookRead(readId: number): Promise<void> {
